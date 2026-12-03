@@ -26,7 +26,7 @@ function Row({ habit, onGrab }: { habit: Habit; onGrab: () => void }) {
         style={{ background: accentSoft(habit.accent, 22), color: accentColor(habit.accent) }}
         aria-hidden
       >
-        {habit.emoji ?? habit.name[0]}
+        {habit.emoji ?? "🌿"}
       </span>
       <span className="min-w-0 flex-1 truncate font-medium">{habit.name}</span>
       <button

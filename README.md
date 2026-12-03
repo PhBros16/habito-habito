@@ -110,3 +110,7 @@ scripts/
 - Som ambiente com 9 camadas, agendado pelo relógio de áudio (sem pausas em segundo plano) e retomada automática; sessão de meditação com timer por relógio do sistema.
 - Diário recolhido (só "Ver Diário"), jardim expansível, Sobre com ilustração e pronúncia.
 - `tests/`: scripts Playwright de rotina real (`python3 -I tests/t5.py` com `next start -p 3111`).
+
+## Rotinas
+
+Cada hábito pode ter um momento do dia (manhã, tarde, noite). A tela Hoje agrupa por momento e cada grupo tem "Em sequência": um passo por vez, com versão mínima e ideal, e "Pular por agora" sem culpa. Teste: `tests/t9.py`.

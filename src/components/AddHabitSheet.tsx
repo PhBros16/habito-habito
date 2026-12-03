@@ -12,7 +12,7 @@ import { VISUALS, VISUAL_ORDER, previewHabit } from "./habits/visuals";
 import { CHECK_VISUALS, CHECK_VISUAL_ORDER } from "./habits/checkVisuals";
 import { TEMPLATES, TEMPLATE_GROUPS, type HabitTemplate } from "@/lib/templates";
 import { UNITS } from "@/lib/units";
-import type { AccentKey, CheckVisualKey, Habit, HabitKind, NumericVisualKey, PresetAccent, VisualKey } from "@/lib/types";
+import { SLOTS, type AccentKey, type CheckVisualKey, type Habit, type HabitKind, type NumericVisualKey, type PresetAccent, type Slot, type VisualKey } from "@/lib/types";
 
 const ACCENTS: PresetAccent[] = ["sage", "water", "sand", "clay", "lilac", "sun", "rose", "teal", "indigo", "olive", "coral", "slate"];
 const EMOJIS = ["💧", "📖", "🧘", "🏃", "💪", "🚶", "🌙", "🌅", "🍎", "🥗", "☕", "🎓", "✍️", "🎨", "🎸", "🧠", "🙏", "🪷", "💊", "🛏️", "🧹", "🪥", "💰", "📵", "🚭", "🌱", "🐕", "❤️", "☀️", "🎯"];
@@ -229,6 +229,7 @@ function HabitForm({
   );
   const [periodGoal, setPeriodGoal] = useState(initial?.periodGoal ?? 3);
   const [days, setDays] = useState<number[]>(initial?.days ?? [1, 3, 5]);
+  const [slot, setSlot] = useState<Slot | undefined>(initial?.slot);
   const [remind, setRemind] = useState(!!initial?.reminder);
   const [time, setTime] = useState(initial?.reminder?.time ?? "08:00");
   const [colorOpen, setColorOpen] = useState(false);
@@ -257,6 +258,7 @@ function HabitForm({
       kind,
       accent,
       essential,
+      slot,
       identity: identity.trim() || undefined,
       anchor: anchor.trim() || undefined,
       period,
@@ -557,6 +559,24 @@ function HabitForm({
               {IDENTITY_IDEAS.map((idea) => (
                 <button key={idea} type="button" onClick={() => setIdentity(idea)} className="min-h-9 rounded-full border border-line px-3 text-[12px] text-muted">
                   {idea}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <span className="text-sm text-muted">Momento do dia (monta sua rotina)</span>
+            <div className="flex flex-wrap gap-2">
+              {[{ key: undefined, label: "Qualquer hora", emoji: "" }, ...SLOTS].map((o) => (
+                <button
+                  key={o.label}
+                  type="button"
+                  aria-pressed={slot === o.key}
+                  onClick={() => setSlot(o.key)}
+                  className="min-h-11 rounded-full border px-4 text-sm"
+                  style={slot === o.key ? { borderColor: "var(--sage)", background: "var(--surface-2)" } : { borderColor: "var(--line)" }}
+                >
+                  {o.emoji} {o.label}
                 </button>
               ))}
             </div>

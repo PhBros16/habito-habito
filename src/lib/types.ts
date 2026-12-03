@@ -23,6 +23,12 @@ export type PresetAccent =
   | "rose" | "teal" | "indigo" | "olive" | "coral" | "slate";
 /** Cor da paleta do app ou uma cor própria no formato `custom-rrggbb`. */
 export type AccentKey = PresetAccent | `custom-${string}`;
+export type Slot = "morning" | "afternoon" | "evening";
+export const SLOTS: { key: Slot; label: string; emoji: string }[] = [
+  { key: "morning", label: "Manhã", emoji: "🌅" },
+  { key: "afternoon", label: "Tarde", emoji: "☀️" },
+  { key: "evening", label: "Noite", emoji: "🌙" },
+];
 export type Tone = "gentle" | "stoic" | "direct" | "humor";
 export type ThemePref = "system" | "light" | "dark";
 export type Level = 0 | 1 | 2; // 0 = nada, 1 = mínimo, 2 = ideal
@@ -56,6 +62,7 @@ export interface Habit {
   emoji?: string; // marca do hábito (aparece no cartão e nas listas)
   days?: number[]; // dias fixos da semana (0=dom..6=sáb); vale com period "week"
   reminder?: { time: string; days?: number[] }; // lembrete (HH:MM)
+  slot?: Slot; // momento do dia (rotina); ausente = qualquer hora
   essential: boolean; // aparece no "dia difícil"
   createdAt: string; // ISO
   order: number;

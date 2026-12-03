@@ -5,7 +5,7 @@ import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { HabitsProvider, useHabits } from "@/lib/store";
 import { dateKey, greetingOf, lastDays, longDate, momentOf, parseKey, relativeLabel } from "@/lib/dates";
 import { phraseFor, randomPhrase, type PhraseMoment } from "@/lib/phrases";
-import { levelOf, type Habit } from "@/lib/types";
+import { SLOTS, levelOf, type Habit, type Slot } from "@/lib/types";
 import { useFeedback } from "@/lib/useFeedback";
 import { HabitCard } from "./habits/HabitCard";
 import { WeekStrip } from "./WeekStrip";
@@ -32,6 +32,7 @@ import { activePause, rangeText } from "@/lib/pauses";
 import { isPlaying, subscribe } from "@/lib/ambient";
 import { ReorderSheet } from "./ReorderSheet";
 import { Onboarding } from "./Onboarding";
+import { RoutineSheet } from "./RoutineSheet";
 import { dueReminders, markNotified, systemNotify, wasNotified } from "@/lib/reminders";
 import { profileLine } from "@/lib/profile";
 import { missedRun, reviewWeekStart } from "@/lib/stats";
@@ -134,6 +135,24 @@ function Main() {
   const visible = useEssentialOnly ? essentials : habits;
 
   const days = useMemo(() => lastDays(today, 7), [today]);
+
+  // rotinas: agrupa por momento do dia quando algum hábito tem momento definido
+  const groups = useMemo(() => {
+    const pendingOf = (items: Habit[]) =>
+      items.filter((h) => levelOf(h, getValue(h.id, selected)) < 1 && !(h.days?.length && !h.days.includes(dowOf(selected))));
+    type Group = { key: string; header: boolean; label: string; emoji: string; items: Habit[]; pending: Habit[] };
+    if (!visible.some((h) => h.slot)) {
+      return [{ key: "all", header: false, label: "", emoji: "", items: visible, pending: pendingOf(visible) }] as Group[];
+    }
+    const out: Group[] = SLOTS.map((o) => {
+      const items = visible.filter((h) => h.slot === o.key);
+      return { key: o.key, header: true, label: o.label, emoji: o.emoji, items, pending: pendingOf(items) };
+    });
+    const rest = visible.filter((h) => !h.slot);
+    out.push({ key: "none", header: true, label: "Qualquer hora", emoji: "✨", items: rest, pending: pendingOf(rest) });
+    return out.filter((g) => g.items.length > 0);
+  }, [visible, getValue, selected]);
+  const [routine, setRoutine] = useState<{ title: string; ids: string[] } | null>(null);
 
   const ratio = useCallback(
     (date: string) => {
@@ -685,23 +704,43 @@ function Main() {
       {/* hábitos */}
         <div className="mt-3 flex flex-col gap-4">
           <AnimatePresence initial>
-            {visible.map((h) => (
-              <HabitCard
-                key={h.id}
-                habit={h}
-                value={getValue(h.id, selected)}
-                onChange={(v) => handleChange(h, v)}
-                onRemove={() => removeHabit(h.id)}
-                onEdit={() => setEditing(h)}
-                onDetails={() => setDetailId(h.id)}
-                onToggleEssential={() => updateHabit(h.id, { essential: !h.essential })}
-                offDay={!!h.days?.length && !h.days.includes(dowOf(selected))}
-                progress={
-                  isPeriodic(h)
-                    ? { done: periodDone(h, selected, getValue), goal: goalOf(h), label: h.period === "week" ? "nesta semana" : "neste mês" }
-                    : null
-                }
-              />
+            {groups.map((g) => (
+              <motion.section key={g.key} layout="position" className="flex flex-col gap-4">
+                {g.header && (
+                  <div className="-mb-1 mt-2 flex items-center justify-between px-1">
+                    <h2 className="font-display flex items-center gap-2 text-xl">
+                      <span aria-hidden>{g.emoji}</span> {g.label}
+                    </h2>
+                    {g.pending.length >= 2 && isToday && (
+                      <button
+                        type="button"
+                        onClick={() => setRoutine({ title: `Rotina: ${g.label.toLowerCase()}`, ids: g.pending.map((h) => h.id) })}
+                        className="min-h-11 rounded-full border border-line px-4 text-[13px]"
+                      >
+                        Em sequência →
+                      </button>
+                    )}
+                  </div>
+                )}
+                {g.items.map((h) => (
+                <HabitCard
+                  key={h.id}
+                  habit={h}
+                  value={getValue(h.id, selected)}
+                  onChange={(v) => handleChange(h, v)}
+                  onRemove={() => removeHabit(h.id)}
+                  onEdit={() => setEditing(h)}
+                  onDetails={() => setDetailId(h.id)}
+                  onToggleEssential={() => updateHabit(h.id, { essential: !h.essential })}
+                  offDay={!!h.days?.length && !h.days.includes(dowOf(selected))}
+                  progress={
+                    isPeriodic(h)
+                      ? { done: periodDone(h, selected, getValue), goal: goalOf(h), label: h.period === "week" ? "nesta semana" : "neste mês" }
+                      : null
+                  }
+                />
+                ))}
+              </motion.section>
             ))}
           </AnimatePresence>
         </div>
@@ -833,6 +872,13 @@ function Main() {
       />
       <AboutSheet open={aboutOpen} onClose={() => setAboutOpen(false)} />
       <GardenSheet open={gardenOpen} onClose={() => setGardenOpen(false)} today={today} />
+      <RoutineSheet
+        open={!!routine}
+        onClose={() => setRoutine(null)}
+        title={routine?.title ?? "Rotina"}
+        habits={routine ? habits.filter((h) => routine.ids.includes(h.id)) : []}
+        onSet={handleChange}
+      />
       <ReorderSheet open={reorderOpen} onClose={() => setReorderOpen(false)} />
       <AmbientSheet open={ambientOpen} onClose={() => setAmbientOpen(false)} />
       <WeekReviewSheet open={reviewOpen} onClose={() => setReviewOpen(false)} weekStart={reviewStart} />

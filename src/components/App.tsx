@@ -32,6 +32,7 @@ import { activePause, rangeText } from "@/lib/pauses";
 import { isPlaying, subscribe } from "@/lib/ambient";
 import { ReorderSheet } from "./ReorderSheet";
 import { Onboarding } from "./Onboarding";
+import { UndoPill } from "./UndoPill";
 import { InstallCard } from "./InstallCard";
 import { RoutineSheet } from "./RoutineSheet";
 import { dueReminders, markNotified, systemNotify, wasNotified } from "@/lib/reminders";
@@ -125,6 +126,8 @@ function Main() {
   const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const toastSeq = useRef(0);
+  const [undo, setUndo] = useState<{ id: number; habit: Habit; date: string; prev: number } | null>(null);
+  const undoSeq = useRef(0);
   useEffect(() => {
     const list = timers.current;
     return () => list.forEach(clearTimeout);
@@ -290,7 +293,13 @@ function Main() {
   const handleChange = (habit: Habit, value: number) => {
     const before = levelOf(habit, getValue(habit.id, selected));
     const after = levelOf(habit, value);
+    const prevValue = getValue(habit.id, selected);
     setValue(habit.id, selected, value);
+    if (value !== prevValue) {
+      const uid = ++undoSeq.current;
+      setUndo({ id: uid, habit, date: selected, prev: prevValue });
+      timers.current.push(setTimeout(() => setUndo((u) => (u && u.id === uid ? null : u)), 5000));
+    }
 
     if (!isToday || after <= before) return;
 
@@ -833,6 +842,16 @@ function Main() {
           )}
         </AnimatePresence>
       </div>
+
+      <UndoPill
+        show={!!undo}
+        label={undo ? undo.habit.name : ""}
+        onUndo={() => {
+          if (!undo) return;
+          setValue(undo.habit.id, undo.date, undo.prev);
+          setUndo(null);
+        }}
+      />
 
       <BottomNav tab={tab} onChange={(t) => { setTab(t); window.scrollTo({ top: 0 }); }} />
       <Celebration show={celebrate !== null} phrase={celebrate ?? ""} />

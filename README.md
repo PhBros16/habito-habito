@@ -135,3 +135,7 @@ Dentro de cada momento do dia, os hábitos com lembrete ficam em ordem de horár
 ## Instalação
 
 Depois de alguns dias de prática, um cartão discreto convida a instalar o app (no iPhone: Compartilhar → Adicionar à Tela de Início; no Android/Chrome: botão Instalar). Teste: `tests/t13.py`.
+
+## Segurança dos dados
+
+Os dados ficam só no aparelho. Depois de 7 dias de prática o app sugere baixar um backup (e repete a cada 30 dias). Remover um hábito pede confirmação dentro do app. Teste: `tests/t15.py`.

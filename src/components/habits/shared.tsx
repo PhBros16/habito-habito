@@ -5,7 +5,10 @@ import { AnimatePresence, motion } from "motion/react";
 import type { AccentKey, Habit } from "@/lib/types";
 
 /** Cores próprias (`custom-rrggbb`) caem no valor direto; as da paleta usam as variáveis do tema. */
-export const accentColor = (a: AccentKey) => (a.startsWith("custom-") ? `#${a.slice(7)}` : `var(--${a})`);
+const PRESETS = new Set(["sage", "water", "sand", "clay", "lilac", "sun", "rose", "teal", "indigo", "olive", "coral", "slate"]);
+/** Cor do hábito; chave desconhecida (backup antigo ou editado) cai no verde em vez de ficar preta. */
+export const accentColor = (a: AccentKey) =>
+  a.startsWith("custom-") ? `#${a.slice(7)}` : PRESETS.has(a) ? `var(--${a})` : "var(--sage)";
 export const accentSoft = (a: AccentKey, pct = 14) =>
   `color-mix(in srgb, ${accentColor(a)} ${pct}%, transparent)`;
 export const customAccent = (r: number, g: number, b: number): AccentKey =>

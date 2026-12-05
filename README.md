@@ -118,3 +118,7 @@ Cada hábito pode ter um momento do dia (manhã, tarde, noite). A tela Hoje agru
 ## Empilhamento
 
 Em "Mais opções" do hábito: "Empilhar depois de…". Ao concluir o anterior, o app aponta o próximo da pilha ("Agora emenda com…"). Testes: `tests/t10.py` (lembretes) e `tests/t11.py` (empilhamento).
+
+## Horários nas rotinas
+
+Dentro de cada momento do dia, os hábitos com lembrete ficam em ordem de horário (⏰ no cartão) e o momento atual ganha a marca "agora". Teste: `tests/t12.py`.

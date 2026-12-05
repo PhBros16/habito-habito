@@ -140,15 +140,16 @@ function Main() {
   const groups = useMemo(() => {
     const pendingOf = (items: Habit[]) =>
       items.filter((h) => levelOf(h, getValue(h.id, selected)) < 1 && !(h.days?.length && !h.days.includes(dowOf(selected))));
+    const byTime = (a: Habit, b: Habit) => (a.reminder?.time ?? "99:99").localeCompare(b.reminder?.time ?? "99:99");
     type Group = { key: string; header: boolean; label: string; emoji: string; items: Habit[]; pending: Habit[] };
     if (!visible.some((h) => h.slot)) {
       return [{ key: "all", header: false, label: "", emoji: "", items: visible, pending: pendingOf(visible) }] as Group[];
     }
     const out: Group[] = SLOTS.map((o) => {
-      const items = visible.filter((h) => h.slot === o.key);
+      const items = visible.filter((h) => h.slot === o.key).sort(byTime);
       return { key: o.key, header: true, label: o.label, emoji: o.emoji, items, pending: pendingOf(items) };
     });
-    const rest = visible.filter((h) => !h.slot);
+    const rest = visible.filter((h) => !h.slot).sort(byTime);
     out.push({ key: "none", header: true, label: "Qualquer hora", emoji: "✨", items: rest, pending: pendingOf(rest) });
     return out.filter((g) => g.items.length > 0);
   }, [visible, getValue, selected]);
@@ -721,6 +722,9 @@ function Main() {
                   <div className="-mb-1 mt-2 flex items-center justify-between px-1">
                     <h2 className="font-display flex items-center gap-2 text-xl">
                       <span aria-hidden>{g.emoji}</span> {g.label}
+                      {isToday && g.key === moment && (
+                        <span className="rounded-full bg-surface-2 px-2 py-0.5 font-sans text-[10px] uppercase tracking-wide text-muted">agora</span>
+                      )}
                     </h2>
                     {g.pending.length >= 2 && isToday && (
                       <button

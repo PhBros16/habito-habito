@@ -66,6 +66,7 @@ export function HabitCard({ habit, value, onChange, onRemove, onEdit, onToggleEs
               </span>
             )}
           </div>
+          {habit.reminder && <p className="mt-1 text-[13px] text-muted">⏰ {habit.reminder.time}</p>}
           {habit.anchor && <p className="mt-1 text-[13px] text-muted">↳ {habit.anchor}</p>}
           {habit.identity && (
             <p className="mt-1 text-[13px] italic text-muted">{habit.identity}</p>

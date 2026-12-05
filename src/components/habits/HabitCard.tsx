@@ -108,7 +108,7 @@ export function HabitCard({ habit, value, onChange, onRemove, onEdit, onToggleEs
                 type="button"
                 onClick={() => {
                   setMenu(false);
-                  if (window.confirm(`Remover "${habit.name}" e todo o histórico dele?`)) onRemove();
+                  onRemove();
                 }}
                 className="w-full rounded-xl px-3 py-2 text-left hover:bg-surface-2"
                 style={{ color: "var(--clay)" }}

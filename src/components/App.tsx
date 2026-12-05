@@ -33,6 +33,7 @@ import { isPlaying, subscribe } from "@/lib/ambient";
 import { ReorderSheet } from "./ReorderSheet";
 import { Onboarding } from "./Onboarding";
 import { UndoPill } from "./UndoPill";
+import { ConfirmSheet } from "./ConfirmSheet";
 import { BackupCard } from "./BackupCard";
 import { InstallCard } from "./InstallCard";
 import { RoutineSheet } from "./RoutineSheet";
@@ -108,6 +109,7 @@ function Main() {
   const [addOpen, setAddOpen] = useState(false);
   const [editing, setEditing] = useState<Habit | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [removing, setRemoving] = useState<Habit | null>(null);
   const [statsOpen, setStatsOpen] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [ambientOpen, setAmbientOpen] = useState(false);
@@ -757,7 +759,7 @@ function Main() {
                   habit={h}
                   value={getValue(h.id, selected)}
                   onChange={(v) => handleChange(h, v)}
-                  onRemove={() => removeHabit(h.id)}
+                  onRemove={() => setRemoving(h)}
                   onEdit={() => setEditing(h)}
                   onDetails={() => setDetailId(h.id)}
                   onToggleEssential={() => updateHabit(h.id, { essential: !h.essential })}
@@ -845,6 +847,14 @@ function Main() {
         </AnimatePresence>
       </div>
 
+      <ConfirmSheet
+        open={!!removing}
+        title="Remover hábito?"
+        message={removing ? `"${removing.name}" e todo o histórico dele serão apagados. Se só quer um tempo longe, use uma pausa.` : ""}
+        confirmLabel="Remover"
+        onConfirm={() => removing && removeHabit(removing.id)}
+        onClose={() => setRemoving(null)}
+      />
       <UndoPill
         show={!!undo}
         label={undo ? undo.habit.name : ""}

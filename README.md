@@ -114,3 +114,7 @@ scripts/
 ## Rotinas
 
 Cada hábito pode ter um momento do dia (manhã, tarde, noite). A tela Hoje agrupa por momento e cada grupo tem "Em sequência": um passo por vez, com versão mínima e ideal, e "Pular por agora" sem culpa. Teste: `tests/t9.py`.
+
+## Empilhamento
+
+Em "Mais opções" do hábito: "Empilhar depois de…". Ao concluir o anterior, o app aponta o próximo da pilha ("Agora emenda com…"). Testes: `tests/t10.py` (lembretes) e `tests/t11.py` (empilhamento).

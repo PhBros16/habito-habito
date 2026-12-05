@@ -291,6 +291,17 @@ function Main() {
     setValue(habit.id, selected, value);
 
     if (!isToday || after <= before) return;
+
+    // empilhamento: ao concluir um hábito, aponta o próximo da pilha que ainda falta
+    if (after >= 1 && before < 1) {
+      const nextH = habits.find(
+        (h) => h.after === habit.id && !h.archived && levelOf(h, getValue(h.id, selected)) < 1 && !(h.days?.length && !h.days.includes(dowOf(selected)))
+      );
+      if (nextH) {
+        timers.current.push(setTimeout(() => showToast(`${nextH.emoji ?? "🌿"} Agora emenda com: ${nextH.name}`), 900));
+        return;
+      }
+    }
     const othersDone = visible
       .filter((h) => h.id !== habit.id)
       .every((h) => levelOf(h, getValue(h.id, selected)) >= 1);

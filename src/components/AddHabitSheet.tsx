@@ -12,6 +12,7 @@ import { VISUALS, VISUAL_ORDER, previewHabit } from "./habits/visuals";
 import { CHECK_VISUALS, CHECK_VISUAL_ORDER } from "./habits/checkVisuals";
 import { TEMPLATES, TEMPLATE_GROUPS, type HabitTemplate } from "@/lib/templates";
 import { UNITS } from "@/lib/units";
+import { useHabits } from "@/lib/store";
 import { SLOTS, type AccentKey, type CheckVisualKey, type Habit, type HabitKind, type NumericVisualKey, type PresetAccent, type Slot, type VisualKey } from "@/lib/types";
 
 const ACCENTS: PresetAccent[] = ["sage", "water", "sand", "clay", "lilac", "sun", "rose", "teal", "indigo", "olive", "coral", "slate"];
@@ -229,6 +230,9 @@ function HabitForm({
   );
   const [periodGoal, setPeriodGoal] = useState(initial?.periodGoal ?? 3);
   const [days, setDays] = useState<number[]>(initial?.days ?? [1, 3, 5]);
+  const { habits: allHabits } = useHabits();
+  const selfId = (initial as Habit | null)?.id;
+  const [after, setAfter] = useState<string | undefined>(initial?.after);
   const [slot, setSlot] = useState<Slot | undefined>(initial?.slot);
   const [remind, setRemind] = useState(!!initial?.reminder);
   const [time, setTime] = useState(initial?.reminder?.time ?? "08:00");
@@ -259,6 +263,7 @@ function HabitForm({
       accent,
       essential,
       slot,
+      after,
       identity: identity.trim() || undefined,
       anchor: anchor.trim() || undefined,
       period,
@@ -563,6 +568,27 @@ function HabitForm({
               ))}
             </div>
           </div>
+
+          {allHabits.filter((h) => h.id !== selfId && !h.archived).length > 0 && (
+            <label className="flex flex-col gap-1.5 text-sm text-muted">
+              Empilhar depois de… (opcional)
+              <select
+                value={after ?? ""}
+                onChange={(e) => setAfter(e.target.value || undefined)}
+                className={field}
+                aria-label="Empilhar depois de"
+              >
+                <option value="">Sem vínculo</option>
+                {allHabits
+                  .filter((h) => h.id !== selfId && !h.archived)
+                  .map((h) => (
+                    <option key={h.id} value={h.id}>
+                      {h.emoji ?? "🌿"} {h.name}
+                    </option>
+                  ))}
+              </select>
+            </label>
+          )}
 
           <div className="flex flex-col gap-2">
             <span className="text-sm text-muted">Momento do dia (monta sua rotina)</span>

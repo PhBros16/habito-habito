@@ -94,6 +94,7 @@ function Steps({ habits, onSet, onClose }: Omit<Props, "open" | "title">) {
             {h.emoji ?? "🌿"}
           </span>
           <h3 className="font-display mt-4 text-3xl">{h.name}</h3>
+          {h.after && list.find((x) => x.id === h.after) && <p className="mt-1 text-sm text-muted">↳ depois de {list.find((x) => x.id === h.after)!.name}</p>}
           {h.anchor && <p className="mt-1 text-sm text-muted">↳ {h.anchor}</p>}
           {h.identity && <p className="mt-1 text-sm italic text-muted">{h.identity}</p>}
 

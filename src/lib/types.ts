@@ -62,6 +62,7 @@ export interface Habit {
   emoji?: string; // marca do hábito (aparece no cartão e nas listas)
   days?: number[]; // dias fixos da semana (0=dom..6=sáb); vale com period "week"
   reminder?: { time: string; days?: number[] }; // lembrete (HH:MM)
+  after?: string; // empilhamento: id do hábito que vem antes ("depois de X, faço Y")
   slot?: Slot; // momento do dia (rotina); ausente = qualquer hora
   essential: boolean; // aparece no "dia difícil"
   createdAt: string; // ISO

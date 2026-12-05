@@ -26,3 +26,11 @@ export function periodLabel(h: Pick<Habit, "period" | "periodGoal">): string | n
   const n = h.periodGoal ?? 1;
   return `${n}x por ${h.period === "week" ? "semana" : "mês"}`;
 }
+
+/** Concorda a unidade com a quantidade: 1 vez, 1 página, 2 copos. Unidades que não terminam em "s" ficam como estão (km, min). */
+export function unitFor(n: number, unit: string): string {
+  if (n !== 1 || !unit.endsWith("s")) return unit;
+  if (unit.endsWith("ões")) return unit.slice(0, -3) + "ão";
+  if (/[zr]es$/.test(unit)) return unit.slice(0, -2); // vezes → vez
+  return unit.slice(0, -1);
+}

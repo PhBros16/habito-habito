@@ -122,3 +122,7 @@ Em "Mais opções" do hábito: "Empilhar depois de…". Ao concluir o anterior, 
 ## Horários nas rotinas
 
 Dentro de cada momento do dia, os hábitos com lembrete ficam em ordem de horário (⏰ no cartão) e o momento atual ganha a marca "agora". Teste: `tests/t12.py`.
+
+## Instalação
+
+Depois de alguns dias de prática, um cartão discreto convida a instalar o app (no iPhone: Compartilhar → Adicionar à Tela de Início; no Android/Chrome: botão Instalar). Teste: `tests/t13.py`.

@@ -32,6 +32,7 @@ import { activePause, rangeText } from "@/lib/pauses";
 import { isPlaying, subscribe } from "@/lib/ambient";
 import { ReorderSheet } from "./ReorderSheet";
 import { Onboarding } from "./Onboarding";
+import { InstallCard } from "./InstallCard";
 import { RoutineSheet } from "./RoutineSheet";
 import { dueReminders, markNotified, systemNotify, wasNotified } from "@/lib/reminders";
 import { profileLine } from "@/lib/profile";
@@ -534,6 +535,8 @@ function Main() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <InstallCard ready={isToday && evo.activeDays >= 2} />
 
       {/* check-in de humor e energia */}
       <div className="mt-5">

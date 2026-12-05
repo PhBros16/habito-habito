@@ -4,6 +4,15 @@ Hábitos com calma, sem culpa. PWA pessoal, offline-first, feito com Next.js, Ta
 
 > **Enso** (円相) é o círculo zen traçado em um único gesto, deixado levemente aberto: a imperfeição é parte do desenho. É a ideia do app, hábitos sem culpa, e é o ícone dele. O nome fica em `src/lib/brand.ts`.
 
+## Vitrine
+
+| Hoje | Rotina em sequência | Evolução | Criar hábito |
+|---|---|---|---|
+| <img src="docs/screens/hoje-light.png" width="180"> | <img src="docs/screens/rotina-light.png" width="180"> | <img src="docs/screens/evolucao-light.png" width="180"> | <img src="docs/screens/criar-light.png" width="180"> |
+| <img src="docs/screens/hoje-dark.png" width="180"> | <img src="docs/screens/rotina-dark.png" width="180"> | <img src="docs/screens/evolucao-dark.png" width="180"> | <img src="docs/screens/criar-dark.png" width="180"> |
+
+As imagens são geradas com dados de demonstração por `tests/showcase.py`.
+
 ## O que já tem (Fase 1)
 
 - **Interações nativas de hábito**

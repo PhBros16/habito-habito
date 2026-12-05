@@ -74,6 +74,7 @@ export function SettingsSheet({
     a.download = `${APP_NAME.toLowerCase()}-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
+    updateSettings({ lastBackup: new Date().toISOString() });
   };
 
   return (

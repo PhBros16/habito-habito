@@ -93,6 +93,8 @@ export interface Settings {
   tone: Tone;
   hardDayDate: string | null; // dia difícil vale só para a data guardada
   offerDismissedDate: string | null; // dia em que a oferta de "só o essencial" foi dispensada
+  lastBackup?: string; // ISO do último backup baixado
+  backupSnoozeUntil?: string; // YYYY-MM-DD: "depois" no cartão de backup
   installDismissed?: boolean; // convite para instalar o app
   retroSeenWeek: string | null; // segunda-feira da última retrospectiva aberta
   ambient: Levels; // volume de cada camada do som ambiente (0..1)

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { unitFor } from "@/lib/units";
 import { AnimatePresence, motion } from "motion/react";
 import { MinusIcon, PlusIcon } from "@/components/icons";
 import { useFeedback } from "@/lib/useFeedback";
@@ -100,7 +101,7 @@ export function NumericHabit({ habit, value, onChange, readOnly }: HabitViewProp
         <div className="flex items-baseline gap-1.5">
           <AnimatedNumber value={value} className="font-display text-5xl leading-none" />
           <span className="truncate text-sm text-muted">
-            / {habit.target} {habit.unit}
+            / {habit.target} {unitFor(habit.target, habit.unit)}
           </span>
         </div>
         <LevelBadge level={level} accent={habit.accent} />

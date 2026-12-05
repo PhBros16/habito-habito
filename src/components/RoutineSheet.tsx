@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Sheet } from "./Sheet";
 import { accentColor, accentSoft } from "./habits/shared";
+import { unitFor } from "@/lib/units";
 import { useFeedback } from "@/lib/useFeedback";
 import type { Habit } from "@/lib/types";
 
@@ -58,7 +59,7 @@ function Steps({ habits, onSet, onClose }: Omit<Props, "open" | "title">) {
   }
 
   const color = accentColor(h.accent);
-  const unit = h.kind === "check" ? "" : ` ${h.unit}`;
+  const unitOf = (n: number) => (h.kind === "check" ? "" : ` ${unitFor(n, h.unit)}`);
   const hasTwo = h.minimum < h.target;
   const set = (v: number) => {
     onSet(h, v);
@@ -107,7 +108,7 @@ function Steps({ habits, onSet, onClose }: Omit<Props, "open" | "title">) {
                   className="min-h-14 rounded-full border text-[16px]"
                   style={{ borderColor: color }}
                 >
-                  {h.kind === "check" ? h.minLabel || "Versão mínima" : `Só o mínimo · ${fmt(h.minimum)}${unit}`}
+                  {h.kind === "check" ? h.minLabel || "Versão mínima" : `Só o mínimo · ${fmt(h.minimum)}${unitOf(h.minimum)}`}
                 </button>
                 <button
                   type="button"
@@ -115,7 +116,7 @@ function Steps({ habits, onSet, onClose }: Omit<Props, "open" | "title">) {
                   className="min-h-14 rounded-full text-[16px] font-medium"
                   style={{ background: color, color: "var(--bg)" }}
                 >
-                  {h.kind === "check" ? h.idealLabel || "Ideal" : `Meta cheia · ${fmt(h.target)}${unit}`}
+                  {h.kind === "check" ? h.idealLabel || "Ideal" : `Meta cheia · ${fmt(h.target)}${unitOf(h.target)}`}
                 </button>
               </>
             ) : (
@@ -125,7 +126,7 @@ function Steps({ habits, onSet, onClose }: Omit<Props, "open" | "title">) {
                 className="min-h-14 rounded-full text-[16px] font-medium"
                 style={{ background: color, color: "var(--bg)" }}
               >
-                {h.kind === "check" ? "Feito" : `Registrar ${fmt(h.target)}${unit}`}
+                {h.kind === "check" ? "Feito" : `Registrar ${fmt(h.target)}${unitOf(h.target)}`}
               </button>
             )}
             <button type="button" onClick={() => next(false)} className="min-h-12 text-[15px] text-muted">

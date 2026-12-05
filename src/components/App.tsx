@@ -33,6 +33,7 @@ import { isPlaying, subscribe } from "@/lib/ambient";
 import { ReorderSheet } from "./ReorderSheet";
 import { Onboarding } from "./Onboarding";
 import { UndoPill } from "./UndoPill";
+import { BackupCard } from "./BackupCard";
 import { InstallCard } from "./InstallCard";
 import { RoutineSheet } from "./RoutineSheet";
 import { dueReminders, markNotified, systemNotify, wasNotified } from "@/lib/reminders";
@@ -545,7 +546,8 @@ function Main() {
         )}
       </AnimatePresence>
 
-      <InstallCard ready={isToday && evo.activeDays >= 2} />
+      <InstallCard ready={isToday && evo.activeDays >= 2 && evo.activeDays < 7} />
+      <BackupCard ready={isToday && evo.activeDays >= 7} onOpenSettings={() => setSettingsOpen(true)} />
 
       {/* check-in de humor e energia */}
       <div className="mt-5">

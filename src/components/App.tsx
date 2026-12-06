@@ -957,7 +957,7 @@ function IconButton({
       aria-pressed={active}
       whileTap={{ scale: 0.88 }}
       onClick={onClick}
-      className="grid h-9 w-9 place-items-center rounded-full transition-colors"
+      className="grid h-11 w-11 place-items-center rounded-full transition-colors"
       style={{
         color: active ? "var(--sage)" : "var(--muted)",
         background: active ? "color-mix(in srgb, var(--sage) 16%, transparent)" : "transparent",

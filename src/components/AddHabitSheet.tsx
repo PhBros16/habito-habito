@@ -488,7 +488,7 @@ function HabitForm({
               type="button"
               aria-label={`Cor ${a}`}
               onClick={() => setAccent(a)}
-              className="h-9 w-9 rounded-full transition-transform"
+              className="h-11 w-11 rounded-full transition-transform"
               style={{
                 background: accentColor(a),
                 transform: accent === a ? "scale(1.15)" : "scale(1)",

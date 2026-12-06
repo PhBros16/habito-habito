@@ -110,7 +110,7 @@ function Body({ today, onOpenDiary }: { today: string; onOpenDiary: () => void }
               type="button"
               aria-label="Mês anterior"
               onClick={() => go(-1)}
-              className="grid h-9 w-9 place-items-center rounded-full border border-line text-muted"
+              className="grid h-11 w-11 place-items-center rounded-full border border-line text-muted"
             >
               ‹
             </button>
@@ -122,7 +122,7 @@ function Body({ today, onOpenDiary }: { today: string; onOpenDiary: () => void }
               aria-label="Próximo mês"
               disabled={isCurrent}
               onClick={() => go(1)}
-              className="grid h-9 w-9 place-items-center rounded-full border border-line text-muted disabled:opacity-30"
+              className="grid h-11 w-11 place-items-center rounded-full border border-line text-muted disabled:opacity-30"
             >
               ›
             </button>
@@ -446,7 +446,7 @@ function YearView({
   return (
     <>
       <div className="flex items-center justify-between">
-        <button type="button" aria-label="Ano anterior" onClick={() => onYear(-1)} className="grid h-9 w-9 place-items-center rounded-full border border-line text-muted">
+        <button type="button" aria-label="Ano anterior" onClick={() => onYear(-1)} className="grid h-11 w-11 place-items-center rounded-full border border-line text-muted">
           ‹
         </button>
         <p className="font-display text-xl">{year}</p>
@@ -455,7 +455,7 @@ function YearView({
           aria-label="Próximo ano"
           disabled={year >= currentYear}
           onClick={() => onYear(1)}
-          className="grid h-9 w-9 place-items-center rounded-full border border-line text-muted disabled:opacity-30"
+          className="grid h-11 w-11 place-items-center rounded-full border border-line text-muted disabled:opacity-30"
         >
           ›
         </button>

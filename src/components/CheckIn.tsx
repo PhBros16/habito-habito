@@ -120,7 +120,7 @@ export function CheckIn({
           type="button"
           aria-label="Calendário de humor"
           onClick={onOpenMood}
-          className="absolute right-2.5 top-2.5 z-10 grid h-9 w-9 place-items-center rounded-full text-muted hover:bg-surface-2"
+          className="absolute right-2.5 top-2.5 z-10 grid h-11 w-11 place-items-center rounded-full text-muted hover:bg-surface-2"
         >
           <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <rect x="3.5" y="5" width="17" height="15" rx="3" />

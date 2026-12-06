@@ -57,7 +57,9 @@ export function NumericHabit({ habit, value, onChange, readOnly }: HabitViewProp
     if (readOnly) return;
     onChange(value + n);
     setLastStep(n);
-    fb(def.add, 10);
+    fb("tap", 6);
+    if (value < habit.target && value + n >= habit.target) timers.current.push(setTimeout(() => fb("goal", 18), 120));
+    else timers.current.push(setTimeout(() => fb(def.add, 10), 40));
     launch(n, 1);
   };
 

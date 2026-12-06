@@ -139,3 +139,7 @@ Depois de alguns dias de prática, um cartão discreto convida a instalar o app 
 ## Segurança dos dados
 
 Os dados ficam só no aparelho. Depois de 7 dias de prática o app sugere baixar um backup (e repete a cada 30 dias). Remover um hábito pede confirmação dentro do app. Teste: `tests/t15.py`.
+
+## Acessibilidade
+
+Todos os alvos de toque têm pelo menos 44 px (exceto interruptores, de 56x32). `tests/audit.py` lista qualquer botão menor que 40 px nas telas principais.

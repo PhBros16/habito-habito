@@ -435,6 +435,30 @@ function HabitForm({
           ))}
         </div>
         {mode === "days" && (
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Atalhos de dias">
+            {[
+              { label: "Seg a sáb", d: [1, 2, 3, 4, 5, 6] },
+              { label: "Dias úteis", d: [1, 2, 3, 4, 5] },
+              { label: "Fim de semana", d: [0, 6] },
+              { label: "Todos", d: [0, 1, 2, 3, 4, 5, 6] },
+            ].map((pz) => {
+              const same = pz.d.length === days.length && pz.d.every((x) => days.includes(x));
+              return (
+                <button
+                  key={pz.label}
+                  type="button"
+                  aria-pressed={same}
+                  onClick={() => setDays(pz.d)}
+                  className="min-h-11 rounded-full border px-4 text-[13px]"
+                  style={same ? { borderColor: "var(--sage)", background: "var(--surface-2)" } : { borderColor: "var(--line)", color: "var(--muted)" }}
+                >
+                  {pz.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
+        {mode === "days" && (
           <div className="flex justify-between gap-1" role="group" aria-label="Dias da semana">
             {WEEKDAYS.map((d) => {
               const on = days.includes(d.n);

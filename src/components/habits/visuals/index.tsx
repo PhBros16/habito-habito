@@ -18,6 +18,10 @@ import { Track } from "./Track";
 import { Lotus } from "./Lotus";
 import { Mountain } from "./Mountain";
 import { Runner } from "./Runner";
+import { Zen } from "./Zen";
+import { Notebook } from "./Notebook";
+import { Rocket } from "./Rocket";
+import { Swimmer } from "./Swimmer";
 import type { VisualProps } from "./types";
 
 export interface VisualDef {
@@ -48,6 +52,10 @@ export const VISUALS: Record<NumericVisualKey, VisualDef> = {
   lotus: { name: "Lótus", hint: "meditar, respirar", Component: Lotus, bursts: false, add: "twinkle", remove: "ebb" },
   runner: { name: "Corredor", hint: "corrida, caminhada, pedal", Component: Runner, bursts: true, add: "step", remove: "unstep" },
   mountain: { name: "Montanha", hint: "estudo, projetos", Component: Mountain, bursts: false, add: "grow", remove: "ebb" },
+  zen: { name: "Zen", hint: "meditar, respirar, yoga", Component: Zen, bursts: true, add: "twinkle", remove: "ebb" },
+  notebook: { name: "Caderno", hint: "estudar, escrever, anotar", Component: Notebook, bursts: true, add: "page", remove: "pageBack" },
+  rocket: { name: "Foguete", hint: "metas ousadas, projetos", Component: Rocket, bursts: true, add: "whoosh", remove: "snuff" },
+  swimmer: { name: "Nadador", hint: "natação, piscina", Component: Swimmer, bursts: true, add: "plink", remove: "drain" },
 };
 
 export const VISUAL_ORDER: NumericVisualKey[] = [
@@ -67,6 +75,10 @@ export const VISUAL_ORDER: NumericVisualKey[] = [
   "lotus",
   "mountain",
   "runner",
+  "zen",
+  "notebook",
+  "rocket",
+  "swimmer",
 ];
 
 /** Passos rápidos de "+" adequados ao tamanho da meta (copos: 1; páginas: 1/5/10; minutos: 5/10/15). */

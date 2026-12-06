@@ -61,7 +61,7 @@ export function LearnPage({ onTry, onOpenAbout }: { onTry: (templateKey: string)
         <span>
           {read.length} de {GUIDES.length} lidos
         </span>
-        <button type="button" onClick={onOpenAbout} className="underline underline-offset-2">
+        <button type="button" onClick={onOpenAbout} className="inline-flex min-h-11 items-center underline underline-offset-2">
           Como o Enso usa a ciência
         </button>
       </div>
@@ -104,7 +104,7 @@ export function LearnPage({ onTry, onOpenAbout }: { onTry: (templateKey: string)
             type="button"
             aria-pressed={cat === c}
             onClick={() => setCat(c)}
-            className="shrink-0 rounded-full border px-3.5 py-2 text-[13px] transition-colors"
+            className="shrink-0 rounded-full border px-3.5 py-3 text-[13px] transition-colors"
             style={{
               borderColor: cat === c ? "var(--sage)" : "var(--line)",
               background: cat === c ? "color-mix(in srgb, var(--sage) 16%, transparent)" : "transparent",

@@ -139,7 +139,12 @@ function Main() {
   const hardDay = settings.hardDayDate === today;
   const essentials = useMemo(() => habits.filter((h) => h.essential), [habits]);
   const useEssentialOnly = hardDay && essentials.length > 0 && isToday;
-  const visible = useEssentialOnly ? essentials : habits;
+  const baseList = useEssentialOnly ? essentials : habits;
+  // hábitos de dias específicos somem nos dias de folga (a menos que já tenham registro ou você peça para ver)
+  const [showRest, setShowRest] = useState(false);
+  const onSchedule = (h: Habit) => !h.days?.length || h.days.includes(dowOf(selected)) || getValue(h.id, selected) > 0;
+  const restToday = baseList.filter((h) => !onSchedule(h));
+  const visible = showRest ? baseList : baseList.filter(onSchedule);
 
   const days = useMemo(() => lastDays(today, 7), [today]);
 
@@ -778,6 +783,19 @@ function Main() {
 
       {/* jardim: cada hábito vira uma planta */}
       <GardenCard today={today} onOpen={() => setGardenOpen(true)} />
+      {restToday.length > 0 && isToday && (
+        <button
+          type="button"
+          onClick={() => setShowRest((v) => !v)}
+          className="mx-auto mt-4 flex min-h-11 items-center gap-2 rounded-full px-4 text-[13px] text-muted"
+        >
+          <span aria-hidden>🌙</span>
+          {showRest
+            ? "Esconder hábitos de folga"
+            : `${restToday.length} ${restToday.length === 1 ? "hábito descansa" : "hábitos descansam"} hoje · ver`}
+        </button>
+      )}
+
       {habits.length > 0 && <EvolutionCard today={today} onOpen={() => setTab("evolution")} />}
 
       {habits.length === 0 && (

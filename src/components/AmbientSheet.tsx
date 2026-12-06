@@ -131,7 +131,7 @@ function Body() {
               type="button"
               aria-pressed={active}
               onClick={() => setLocal(p.levels)}
-              className="rounded-full border px-3.5 py-2 text-sm transition-colors"
+              className="rounded-full border px-3.5 py-3 text-sm transition-colors"
               style={{
                 borderColor: active ? accentColor("sage") : "var(--line)",
                 background: active ? "color-mix(in srgb, var(--sage) 16%, transparent)" : "transparent",
@@ -212,7 +212,7 @@ function Body() {
                 disabled={!playing}
                 aria-pressed={active}
                 onClick={() => setSleep(t.min)}
-                className="rounded-full border px-3.5 py-2 text-sm transition-colors disabled:opacity-40"
+                className="rounded-full border px-3.5 py-3 text-sm transition-colors disabled:opacity-40"
                 style={{
                   borderColor: active ? accentColor("sage") : "var(--line)",
                   background: active ? "color-mix(in srgb, var(--sage) 16%, transparent)" : "transparent",

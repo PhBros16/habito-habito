@@ -1,5 +1,6 @@
 "use client";
 
+import { useId, type ReactNode } from "react";
 import { motion } from "motion/react";
 import type { Burst } from "./types";
 
@@ -57,3 +58,24 @@ export function Rise({ bursts, onBurstDone, d = DOT, color, origin = [48, 60], s
 
 /** Vibração de entrada: um balanço curto para o elemento principal quando algo avança. */
 export const nudge = (n: number) => ({ rotate: n % 2 ? [0, -4, 3, 0] : [0, 4, -3, 0], transition: { duration: 0.5 } });
+
+export const loop = (dur: number, delay = 0, ease: "easeInOut" | "linear" = "easeInOut") => ({ duration: dur, repeat: Infinity, ease, delay });
+export const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
+
+/** Moldura comum das cenas: cartão arredondado com tinta suave; `over` desenha por cima, sem recorte. */
+export function Scene({ color, children, over, bg = 0.1 }: { color: string; children: ReactNode; over?: ReactNode; bg?: number }) {
+  const id = useId();
+  return (
+    <svg viewBox="0 0 96 100" width="96" height="100" className="overflow-visible">
+      <defs>
+        <clipPath id={id}>
+          <rect x="0" y="6" width="96" height="78" rx="16" />
+        </clipPath>
+      </defs>
+      <rect x="0" y="6" width="96" height="78" rx="16" fill={color} opacity={bg} />
+      <g clipPath={`url(#${id})`}>{children}</g>
+      {over}
+      <line x1="0" y1="90" x2="96" y2="90" stroke={INK(8)} strokeWidth="1" />
+    </svg>
+  );
+}

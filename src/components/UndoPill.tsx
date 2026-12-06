@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 /** Pílula "Desfazer": aparece por alguns segundos depois de registrar algo. */
 export function UndoPill({ show, label, onUndo }: { show: boolean; label: string; onUndo: () => void }) {
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-44 z-20 flex justify-center px-6">
+    <div className="pointer-events-none flex justify-center">
       <AnimatePresence>
         {show && (
           <motion.button

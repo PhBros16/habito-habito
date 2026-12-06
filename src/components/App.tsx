@@ -829,7 +829,16 @@ function Main() {
       )}
 
       {/* aviso suave */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-28 z-20 flex justify-center px-6">
+      <div className="pointer-events-none fixed inset-x-0 bottom-28 z-20 flex flex-col items-center gap-2 px-6">
+        <UndoPill
+          show={!!undo}
+          label={undo ? undo.habit.name : ""}
+          onUndo={() => {
+            if (!undo) return;
+            setValue(undo.habit.id, undo.date, undo.prev);
+            setUndo(null);
+          }}
+        />
         <AnimatePresence>
           {toast && (
             <motion.p
@@ -855,16 +864,6 @@ function Main() {
         onConfirm={() => removing && removeHabit(removing.id)}
         onClose={() => setRemoving(null)}
       />
-      <UndoPill
-        show={!!undo}
-        label={undo ? undo.habit.name : ""}
-        onUndo={() => {
-          if (!undo) return;
-          setValue(undo.habit.id, undo.date, undo.prev);
-          setUndo(null);
-        }}
-      />
-
       <BottomNav tab={tab} onChange={(t) => { setTab(t); window.scrollTo({ top: 0 }); }} />
       <Celebration show={celebrate !== null} phrase={celebrate ?? ""} />
       <HabitDetailSheet id={detailId} today={today} onClose={() => setDetailId(null)} />

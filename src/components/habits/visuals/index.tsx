@@ -17,6 +17,7 @@ import { Weights } from "./Weights";
 import { Track } from "./Track";
 import { Lotus } from "./Lotus";
 import { Mountain } from "./Mountain";
+import { Runner } from "./Runner";
 import type { VisualProps } from "./types";
 
 export interface VisualDef {
@@ -45,6 +46,7 @@ export const VISUALS: Record<NumericVisualKey, VisualDef> = {
   heart: { name: "Coração", hint: "gratidão, afeto", Component: Heart, bursts: true, add: "beat", remove: "ebb" },
   track: { name: "Pista", hint: "corrida, ciclismo", Component: Track, bursts: false, add: "step", remove: "unstep" },
   lotus: { name: "Lótus", hint: "meditar, respirar", Component: Lotus, bursts: false, add: "twinkle", remove: "ebb" },
+  runner: { name: "Corredor", hint: "corrida, caminhada, pedal", Component: Runner, bursts: true, add: "step", remove: "unstep" },
   mountain: { name: "Montanha", hint: "estudo, projetos", Component: Mountain, bursts: false, add: "grow", remove: "ebb" },
 };
 
@@ -64,6 +66,7 @@ export const VISUAL_ORDER: NumericVisualKey[] = [
   "track",
   "lotus",
   "mountain",
+  "runner",
 ];
 
 /** Passos rápidos de "+" adequados ao tamanho da meta (copos: 1; páginas: 1/5/10; minutos: 5/10/15). */

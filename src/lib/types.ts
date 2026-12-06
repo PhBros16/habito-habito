@@ -15,7 +15,8 @@ export type NumericVisualKey =
   | "heart"
   | "track"
   | "lotus"
-  | "mountain";
+  | "mountain"
+  | "runner";
 export type CheckVisualKey = "stamp" | "sunrise" | "lamp" | "shield" | "pill" | "sparkle";
 export type VisualKey = NumericVisualKey | CheckVisualKey;
 export type PresetAccent =

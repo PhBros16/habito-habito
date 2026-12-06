@@ -17,7 +17,7 @@ function audio(): { ac: AudioContext; out: GainNode } | null {
     if (!Ctor) return null;
     ctx = new Ctor();
     master = ctx.createGain();
-    master.gain.value = 0.55;
+    master.gain.value = 0.9;
     master.connect(ctx.destination);
   }
   if (ctx.state === "suspended") void ctx.resume();
@@ -101,7 +101,9 @@ export type SoundName =
   | "sunrise"
   | "sunset"
   | "lampOn"
-  | "lampOff";
+  | "lampOff"
+  | "tap"
+  | "goal";
 
 const SOUNDS: Record<SoundName, () => void> = {
   // gota d'água
@@ -194,6 +196,18 @@ const SOUNDS: Record<SoundName, () => void> = {
   pop: () => {
     blip(380, 0, 0.1, { to: 760, gain: 0.09 });
     blip(1140, 0.04, 0.08, { gain: 0.03 });
+  },
+  // toque pontual no "+": estalinho curto de madeira, sempre o mesmo, para dar peso ao gesto
+  tap: () => {
+    blip(1500, 0, 0.035, { type: "triangle", gain: 0.1, to: 700 });
+    noise(0, 0.03, { freq: 2400, q: 1.2, gain: 0.06 });
+  },
+  // meta do hábito batida: três notas subindo, mais brilhantes que o toque e mais curtas que o chime do dia
+  goal: () => {
+    [659.25, 830.61, 987.77].forEach((f, i) => {
+      blip(f, i * 0.085, 0.55, { gain: 0.1 - i * 0.015 });
+      blip(f * 2, i * 0.085, 0.3, { gain: 0.025 });
+    });
   },
   // celebração do dia: arpejo pentatônico suave
   chime: () => {

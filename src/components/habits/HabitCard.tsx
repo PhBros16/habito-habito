@@ -78,7 +78,7 @@ export function HabitCard({ habit, value, onChange, onRemove, onEdit, onToggleEs
             aria-label="Mais opções"
             aria-expanded={menu}
             onClick={() => setMenu((m) => !m)}
-            className="grid h-8 w-8 place-items-center rounded-full text-muted hover:bg-surface-2"
+            className="-m-1.5 grid h-11 w-11 place-items-center rounded-full text-muted hover:bg-surface-2"
           >
             <DotsIcon />
           </button>

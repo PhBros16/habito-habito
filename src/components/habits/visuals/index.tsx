@@ -13,7 +13,7 @@ import { Moon } from "./Moon";
 import { Plant } from "./Plant";
 import { Ring } from "./Ring";
 import { Steps } from "./Steps";
-import { Weights } from "./Weights";
+import { Barbell } from "./Barbell";
 import { Mountain } from "./Mountain";
 import { Runner } from "./Runner";
 import { Zen } from "./Zen";
@@ -56,7 +56,7 @@ export const VISUALS: Record<NumericVisualKey, VisualDef> = {
   steps: { name: "Pegadas", hint: "caminhar, correr", Component: Steps, bursts: false, add: "step", remove: "unstep" },
   jar: { name: "Pote", hint: "dinheiro, poupar", Component: Jar, bursts: true, add: "coin", remove: "coinOut" },
   flame: { name: "Chama", hint: "foco, intensidade", Component: Flame, bursts: true, add: "whoosh", remove: "snuff" },
-  weights: { name: "Barra", hint: "treino, força", Component: Weights, bursts: true, add: "clack", remove: "unclack" },
+  weights: { name: "Barra", hint: "treino, força", Component: Barbell, bursts: true, add: "clack", remove: "unclack" },
   hourglass: { name: "Ampulheta", hint: "tempo de foco", Component: Hourglass, bursts: true, add: "sand", remove: "sandBack" },
   heart: { name: "Coração", hint: "gratidão, afeto", Component: Heart, bursts: true, add: "beat", remove: "ebb" },
   track: { name: "Pista", hint: "corrida, ciclismo", Component: Runner, bursts: false, add: "step", remove: "unstep" },

@@ -28,7 +28,7 @@ export function Notebook({ habit, frac, bursts, onBurstDone }: VisualProps) {
             strokeWidth={i === 0 ? 2 : 1.4}
             strokeLinecap="round"
             initial={false}
-            animate={{ pathLength: clamp01(f - i) }}
+            animate={{ pathLength: clamp01(f - i), opacity: f - i > 0 ? 1 : 0 }}
             transition={{ duration: 0.7, ease: "easeOut" }}
           />
         </g>

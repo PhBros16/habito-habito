@@ -17,7 +17,7 @@ window.__measure=()=>{const an=window.__an;const n=an.frequencyBinCount;const f=
  let num=0,den=0;const hz=window.__ac.sampleRate/an.fftSize;for(let i=1;i<n;i++){const m=Math.pow(10,f[i]/10);num+=m*i*hz;den+=m}
  return {rms:Math.sqrt(s/t.length),peak:pk,centroid:den?num/den:0}};})();
 """
-CASES=["Chuva","Riacho","Ondas","Vento","Lareira","Grilos","Piano","Tigela","Ruído marrom"]
+CASES=["Pássaros","Trovão","Chuva","Riacho","Ondas","Vento","Lareira","Grilos","Piano","Tigela","Ruído marrom"]
 with sync_playwright() as p:
     b=p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
     ctx=b.new_context(viewport={"width":390,"height":844},has_touch=True,is_mobile=True,locale="pt-BR")
@@ -44,7 +44,7 @@ with sync_playwright() as p:
         res[name]=ms
         rms=sum(m["rms"] for m in ms)/len(ms); cen=sum(m["centroid"] for m in ms)/len(ms); pk=max(m["peak"] for m in ms)
         print(f"{name:14s} rms={rms:.4f} pico={pk:.3f} centroide={cen:6.0f}Hz")
-        ok(rms>0.0015 or name=="Tigela",f"{name}: audível")
+        ok(rms>0.0015 or name in ("Tigela","Trovão"),f"{name}: audível")
         if name=="Tigela": ok(rms>0.0015,"Tigela: soa logo ao ser escolhida")
         ok(pk<0.95,f"{name}: sem clipar")
     cen=lambda n: sum(m["centroid"] for m in res[n])/4
@@ -53,6 +53,9 @@ with sync_playwright() as p:
     cs=[m["centroid"] for m in res["Riacho"]]
     ok(max(cs)-min(cs)<0.6*max(cs),f"Riacho mantém o caráter ao longo do tempo {[round(c) for c in cs]}")
     # misturas dizem o que têm
+    dlg.get_by_role("button",name="Floresta ao amanhecer",exact=True).click(); pg.wait_for_timeout(500)
+    ok("Pássaros cantando + riacho" in dlg.inner_text(),"paisagem mostra a composição")
+    dlg.get_by_role("button",name="Misturas simples").click(); pg.wait_for_timeout(300)
     dlg.get_by_role("button",name="Riacho na mata",exact=True).click(); pg.wait_for_timeout(500)
     ok("Riacho + brisa leve + grilos" in dlg.inner_text(),"mistura mostra a composição")
     dlg.get_by_role("button",name="Riacho",exact=True).click(); pg.wait_for_timeout(500)

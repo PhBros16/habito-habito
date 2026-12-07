@@ -143,3 +143,9 @@ Os dados ficam só no aparelho. Depois de 7 dias de prática o app sugere baixar
 ## Acessibilidade
 
 Todos os alvos de toque têm pelo menos 44 px (exceto interruptores, de 56x32). `tests/audit.py` lista qualquer botão menor que 40 px nas telas principais.
+
+## Visuais de hábito
+
+Há mais de 24 cenas animadas (corredor, bicicleta, nadador, zen, caderno, foguete, xícara, maçã, sol, música, pintura, código, patinha…). Digitar o nome do hábito sugere a cena certa e o campo "Como ele aparece" tem busca por palavra. Para revisar todas em 0, 50 e 100%, abra `/lab` (ou `python3 -I tests/lab.py <chave>`).
+
+O Aprender tem uma gravura animada por guia (`GuideArt`).

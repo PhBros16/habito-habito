@@ -71,6 +71,7 @@ function Body() {
   const playing = useSyncExternalStore(subscribe, isPlaying, () => false);
   const sleep = useSyncExternalStore(subscribe, getSleep, () => null);
   const [mixer, setMixer] = useState(false);
+  const [moreMix, setMoreMix] = useState(false);
   const [levels, setLocal] = useState<Levels>(normalizeLevels(settings.ambient));
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -122,10 +123,16 @@ function Body() {
         <p className="text-sm text-muted">{playing ? "Tocando" : "Toque para começar"}</p>
       </div>
 
-      {(["Sons puros", "Misturas"] as const).map((group) => (
+      {(["Paisagens", "Sons puros", "Misturas"] as const).map((group) => (
         <div key={group}>
-          <h3 className="text-sm text-muted">{group}</h3>
-          <div className="mt-2.5 flex flex-wrap gap-2">
+          {group === "Misturas" ? (
+            <button type="button" aria-expanded={moreMix} onClick={() => setMoreMix((m) => !m)} className="flex min-h-11 items-center gap-1.5 text-sm text-muted">
+              Misturas simples <motion.span animate={{ rotate: moreMix ? 180 : 0 }}>⌄</motion.span>
+            </button>
+          ) : (
+            <h3 className="text-sm text-muted">{group}</h3>
+          )}
+          <div className="mt-2.5 flex flex-wrap gap-2" hidden={group === "Misturas" && !moreMix}>
             {PRESETS.filter((p) => p.group === group).map((p) => {
               const active = same(levels, p.levels);
               return (

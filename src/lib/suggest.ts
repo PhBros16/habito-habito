@@ -8,21 +8,40 @@ const norm = (s: string) =>
 
 /** Palavras-chave (sem acento) -> visual. A ordem importa: o primeiro grupo que casar vence. */
 const NUMERIC: [RegExp, VisualKey][] = [
-  [/academia|treino|musculacao|\bpeso|forca|flexao|abdominal|agachamento|crossfit|halter/, "weights"],
-  [/corrida|correr|\bcorro|pedal|bike|bicicleta|ciclismo|natacao|nadar/, "track"],
-  [/caminh|andar|passos|trilha|\bwalk/, "steps"],
-  [/medit|respir|mindful|yoga|alongar|alongamento|orar|oracao|rezar/, "lotus"],
-  [/agua|beber|hidrat|\bcha\b|suco/, "glass"],
-  [/ler|leitura|livro|podcast/, "book"],
-  [/estud|curso|faculdade|prova|concurso|projeto|carreira|tcc/, "mountain"],
+  [/natacao|nadar|piscina|hidroginastica|\bnado\b/, "swimmer"],
+  [/pedal|bike|bicicleta|ciclismo|spinning/, "bike"],
+  [/corrida|correr|\bcorro|caminhada|caminhar|trote|maratona|\b5k\b|\b10k\b/, "runner"],
+  [/academia|treino|musculacao|\bpeso|forca|flexao|abdominal|agachamento|crossfit|halter|funcional|calistenia/, "weights"],
+  [/passos|trilha|\bwalk|andar|passeio a pe/, "steps"],
+  [/medit|respir|mindful|yoga|alongar|alongamento|orar|oracao|rezar|pilates|zen\b|relax/, "zen"],
+  [/pet|cachorro|gato|cao\b|passear com|ração|racao|animal de estimacao|pata/, "paw"],
+  [/cafe|\bcha\b|cha de|infus|expresso|mate\b|chimarrao/, "cup"],
+  [/agua|beber|hidrat|suco|litro/, "glass"],
+  [/fruta|maca\b|saudavel|salada|verdura|legume|comer bem|alimenta|dieta|refeic|vegeta/, "apple"],
+  [/program|codigo|codar|\bdev\b|desenvolv|software|github|leetcode|sistema/, "code"],
+  [/violao|guitarra|piano|musica|cantar|canto|instrumento|bateria|ukulele|flauta|ensaio|teclado/, "music"],
+  [/desenh|pintar|pintura|arte|aquarela|ilustra|croqui|sketch|design|criativ/, "palette"],
+  [/estud|curso|faculdade|prova|concurso|tcc|aula|aprender|materia|revisar|vestibular|enem|mestrado/, "notebook"],
+  [/sol\b|vitamina d|ar livre|natureza|ao ar|banho de sol|quintal/, "sun"],
+  [/lanc|startup|negocio|empreend|meta ousada|sonho|foguete|side project|projeto pessoal/, "rocket"],
+  [/ler|leitura|livro|podcast|artigo/, "book"],
+  [/carreira|projeto|trabalho/, "mountain"],
   [/dorm|sono|deitar|descans/, "moon"],
-  [/gratid|amor|famil|filh|namor|abrac|carinho|amizade|ligar para/, "heart"],
+  [/gratid|amor|famil|filh|namor|abrac|carinho|amizade|ligar para|saude mental/, "heart"],
   [/foco|pomodoro|concentr|trabalho profundo|deep work/, "hourglass"],
-  [/poup|econom|dinheiro|invest|reserva|guardar/, "jar"],
-  [/escrev|diario|journal|texto|redacao/, "flame"],
-  [/idioma|ingles|espanhol|frances|alemao|italiano|japones|plant|jardin|horta/, "plant"],
+  [/poup|econom|dinheiro|invest|reserva|guardar|financ/, "jar"],
+  [/escrev|diario|journal|texto|redacao|blog/, "flame"],
+  [/idioma|ingles|espanhol|frances|alemao|italiano|japones|plant|jardin|horta|vocabulario/, "plant"],
   [/tarefa|serie|rodada|repeti/, "beads"],
 ];
+
+/** Palavras que aparecem na busca de visuais (além do nome e da dica de cada um). */
+export function visualMatches(query: string, key: VisualKey, label: string, hint: string): boolean {
+  const q = norm(query.trim());
+  if (!q) return true;
+  if (norm(`${label} ${hint}`).includes(q)) return true;
+  return NUMERIC.some(([re, v]) => v === key && re.test(q));
+}
 
 const CHECK: [RegExp, VisualKey][] = [
   [/remedio|vitamina|suplement|medicament|pilula|creatina|colageno/, "pill"],

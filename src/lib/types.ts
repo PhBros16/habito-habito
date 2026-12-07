@@ -20,7 +20,15 @@ export type NumericVisualKey =
   | "zen"
   | "notebook"
   | "rocket"
-  | "swimmer";
+  | "swimmer"
+  | "bike"
+  | "cup"
+  | "apple"
+  | "sun"
+  | "music"
+  | "palette"
+  | "code"
+  | "paw";
 export type CheckVisualKey = "stamp" | "sunrise" | "lamp" | "shield" | "pill" | "sparkle";
 export type VisualKey = NumericVisualKey | CheckVisualKey;
 export type PresetAccent =

@@ -20,6 +20,7 @@ import {
   itemsOn,
   removeFromDay,
   rowsOf,
+  setTime,
   subjectStats,
   toggleDone,
   weekStats,
@@ -229,10 +230,20 @@ export function PlannerPage({ today }: { today: string }) {
                             <motion.path d="M5 12.5l4.5 4.5L19 7.5" initial={false} animate={{ pathLength: done ? 1 : 0, opacity: done ? 1 : 0 }} transition={{ duration: 0.3 }} />
                           </svg>
                         </span>
-                        <span className="text-[16px] transition-colors" style={{ color: done ? "var(--muted)" : "var(--ink)", textDecoration: done ? "line-through" : "none", textDecorationColor: "var(--line)" }}>
+                        {it.time && !editing && <span className="text-[12px] tabular-nums text-muted">{it.time}</span>}
+                        <span className="min-w-0 flex-1 text-[16px] transition-colors" style={{ color: done ? "var(--muted)" : "var(--ink)", textDecoration: done ? "line-through" : "none", textDecorationColor: "var(--line)" }}>
                           {it.title}
                         </span>
                       </button>
+                      {editing && (
+                        <input
+                          type="time"
+                          value={it.time ?? ""}
+                          onChange={(e) => save(setTime(planner, it.id, e.target.value))}
+                          aria-label={`Horário de ${it.title}`}
+                          className="h-10 w-[92px] rounded-xl border border-line bg-transparent px-2 text-[13px] tabular-nums outline-none focus:border-sage"
+                        />
+                      )}
                       {editing && (
                         <button type="button" aria-label={`Tirar ${it.title} de ${DAY_NAMES[dow]}`} onClick={() => { save(removeFromDay(planner, it.id, dow)); fb("ebb", 4); }} className="grid h-11 w-11 place-items-center text-muted">
                           ✕

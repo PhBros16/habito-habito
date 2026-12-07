@@ -6,6 +6,8 @@ export interface PlanItem {
   id: string;
   title: string;
   days: number[];
+  /** HH:MM opcional: ordena o dia e aparece ao lado do afazer */
+  time?: string;
 }
 
 export interface Planner {
@@ -51,7 +53,17 @@ export function parseTitles(text: string): string[] {
   return out;
 }
 
-export const itemsOn = (p: Planner, dow: number) => p.items.filter((i) => i.days.includes(dow));
+export const itemsOn = (p: Planner, dow: number) =>
+  p.items
+    .filter((i) => i.days.includes(dow))
+    .map((i, idx) => ({ i, idx }))
+    .sort((a, b) => (a.i.time ?? "99:99").localeCompare(b.i.time ?? "99:99") || a.idx - b.idx)
+    .map((x) => x.i);
+
+export const setTime = (p: Planner, id: string, time: string | undefined): Planner => ({
+  ...p,
+  items: p.items.map((i) => (i.id === id ? { ...i, time: time || undefined } : i)),
+});
 export const isDone = (p: Planner, id: string, date: string) => !!p.done[`${id}:${date}`];
 
 /** Dia -> texto "a, b, c" para preencher o montador da semana. */
@@ -73,7 +85,7 @@ export function buildFromRows(prev: Planner, rows: Record<number, string>): Plan
       const k = norm(title);
       const cur = byTitle.get(k);
       if (cur) cur.days.push(d);
-      else byTitle.set(k, { id: old.get(k)?.id ?? uid(), title: old.get(k)?.title ?? title, days: [d] });
+      else byTitle.set(k, { id: old.get(k)?.id ?? uid(), title: old.get(k)?.title ?? title, days: [d], time: old.get(k)?.time });
     }
   }
   const items = [...byTitle.values()].map((i) => ({ ...i, days: [...i.days].sort((a, b) => a - b) }));

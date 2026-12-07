@@ -18,7 +18,7 @@ with sync_playwright() as p:
     ov.get_by_text("De manhã").click(); main().click(); pg.wait_for_timeout(700)
     ov.get_by_role("button",name="Ler uma página").click(); main().click(); pg.wait_for_timeout(1500)
     dlg=lambda: pg.locator("[role=dialog]")
-    pg.get_by_role("button",name="Semana").click(); pg.wait_for_timeout(800)
+    pg.get_by_role("button",name="Semana",exact=True).click(); pg.wait_for_timeout(800)
     ok("Organizador" in pg.inner_text("body"),"aba Semana abre o Organizador")
     ok("Montar a minha semana" in pg.inner_text("body"),"estado vazio convida a montar")
     pg.screenshot(path="/tmp/enso-shots/p1.png")
@@ -58,7 +58,7 @@ with sync_playwright() as p:
     ok("0 de 5 feitos" in pg.inner_text("body"),"terça segue com Academia")
     # persistência
     pg.reload(); pg.wait_for_timeout(1500)
-    pg.get_by_role("button",name="Semana").click(); pg.wait_for_timeout(800)
+    pg.get_by_role("button",name="Semana",exact=True).click(); pg.wait_for_timeout(800)
     pg.get_by_role("tab",name="Segunda").click(); pg.wait_for_timeout(400)
     ok("2 de 4 feitos" in pg.inner_text("body"),"tudo persiste depois de recarregar")
     # navegar de semana

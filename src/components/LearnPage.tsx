@@ -7,6 +7,7 @@ import { useHabits } from "@/lib/store";
 import { GUIDES } from "@/lib/guides-data";
 import { EVIDENCE_LABEL, GUIDE_CATEGORIES, type Evidence, type Guide, type GuideCategory } from "@/lib/guides";
 import { TEMPLATES } from "@/lib/templates";
+import { GuideArt } from "./GuideArt";
 
 const EVIDENCE_COLOR: Record<Evidence, string> = {
   forte: "var(--sage)",
@@ -82,7 +83,8 @@ export function LearnPage({ onTry, onOpenAbout }: { onTry: (templateKey: string)
           className="card flex flex-col gap-1.5 p-4 text-left"
           style={{ borderRadius: 24 }}
         >
-          <span className="text-[12px] uppercase tracking-wide text-muted">{read.length === 0 ? "Comece por aqui" : "Próxima leitura"}</span>
+          <GuideArt id={next.id} category={next.category} height={96} />
+          <span className="mt-1.5 text-[12px] uppercase tracking-wide text-muted">{read.length === 0 ? "Comece por aqui" : "Próxima leitura"}</span>
           <span className="font-display text-xl leading-snug">{next.title}</span>
           <span className="text-[14px] leading-snug text-muted">{next.subtitle}</span>
         </button>
@@ -125,9 +127,11 @@ export function LearnPage({ onTry, onOpenAbout }: { onTry: (templateKey: string)
                 <button
                   type="button"
                   onClick={() => setOpenId(g.id)}
-                  className="card flex w-full items-start gap-3 p-4 text-left"
+                  className="card flex w-full flex-col gap-3 p-3 text-left"
                   style={{ borderRadius: 22 }}
                 >
+                  <GuideArt id={g.id} category={g.category} height={72} />
+                  <span className="flex w-full items-start gap-3 px-1.5 pb-1">
                   <span className="min-w-0 flex-1">
                     <span className="text-[12px] text-muted">
                       {g.category} · {g.minutes} min
@@ -148,6 +152,7 @@ export function LearnPage({ onTry, onOpenAbout }: { onTry: (templateKey: string)
                     }}
                   >
                     {done ? "✓" : ""}
+                  </span>
                   </span>
                 </button>
               </motion.li>
@@ -198,6 +203,7 @@ function GuideSheet({
     <Sheet open={guide !== null} onClose={onClose} title={g ? g.category : "Guia"}>
       {g && (
         <article className="flex flex-col gap-6 pb-2">
+          <GuideArt id={g.id} category={g.category} height={132} />
           <header className="flex flex-col gap-2">
             <p className="text-[12px] text-muted">{g.minutes} min de leitura</p>
             <h2 className="font-display text-[1.65rem] leading-tight">{g.title}</h2>

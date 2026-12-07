@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { VISUALS, VISUAL_ORDER, previewHabit } from "@/components/habits/visuals";
 import type { Burst } from "@/components/habits/visuals/types";
+import { GUIDES } from "@/lib/guides-data";
+import { GuideArt } from "@/components/GuideArt";
 import type { PresetAccent } from "@/lib/types";
 
 const ACCENTS: PresetAccent[] = ["sage", "water", "sand", "clay", "lilac", "sun"];
@@ -39,6 +41,15 @@ export default function Lab() {
             </div>
           );
         })}
+      </div>
+      <h2 className="mb-3 mt-8 text-sm text-muted">Gravuras do Aprender</h2>
+      <div className="grid grid-cols-2 gap-3">
+        {GUIDES.map((g) => (
+          <div key={g.id} data-guide={g.id} className="card flex flex-col gap-2 p-3">
+            <GuideArt id={g.id} category={g.category} height={90} />
+            <span className="text-xs text-muted">{g.title}</span>
+          </div>
+        ))}
       </div>
     </main>
   );

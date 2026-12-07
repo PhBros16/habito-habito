@@ -4,7 +4,7 @@ fails=[]
 def ok(c,m):
     print(("OK  " if c else "FAIL"),m)
     if not c: fails.append(m)
-CASES=[("Violão","Música"),("Natação","Nadador"),("Estudar inglês","Caderno"),("Tomar café","Xícara"),("Passear com o cachorro","Patinha"),("Programar","Código"),("Pedalar","Bicicleta"),("Meditar","Zen"),("Comer frutas","Maçã"),("Desenhar","Pintura"),("Corrida","Corredor"),("Escovar os dentes","Dente"),("Arrumar a casa","Casa"),("Respirar fundo","Respiração"),("Menos celular","Celular")]
+CASES=[("Violão","Música"),("Natação","Nadador"),("Estudar inglês","Caderno"),("Tomar café","Xícara"),("Passear com o cachorro","Patinha"),("Programar","Código"),("Pedalar","Bicicleta"),("Meditar","Zen"),("Comer frutas","Maçã"),("Desenhar","Pintura"),("Corrida","Corredor"),("Caminhar","Caminhante"),("Escovar os dentes","Dente"),("Arrumar a casa","Casa"),("Respirar fundo","Respiração"),("Menos celular","Celular")]
 with sync_playwright() as p:
     b=p.chromium.launch()
     ctx=b.new_context(viewport={"width":390,"height":844},has_touch=True,is_mobile=True,locale="pt-BR")

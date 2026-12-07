@@ -10,9 +10,9 @@ const norm = (s: string) =>
 const NUMERIC: [RegExp, VisualKey][] = [
   [/natacao|nadar|piscina|hidroginastica|\bnado\b/, "swimmer"],
   [/pedal|bike|bicicleta|ciclismo|spinning/, "bike"],
-  [/corrida|correr|\bcorro|caminhada|caminhar|trote|maratona|\b5k\b|\b10k\b/, "runner"],
+  [/corrida|correr|\bcorro|trote|maratona|\b5k\b|\b10k\b/, "runner"],
   [/academia|treino|musculacao|\bpeso|forca|flexao|abdominal|agachamento|crossfit|halter|funcional|calistenia/, "weights"],
-  [/passos|trilha|\bwalk|andar|passeio a pe/, "steps"],
+  [/caminh|passos|trilha|\bwalk|andar|passeio a pe|hiking/, "walker"],
   [/respir|inspira|ansiedade|pausa para respirar/, "breath"],
   [/medit|mindful|yoga|alongar|alongamento|orar|oracao|rezar|pilates|zen\b|relax/, "zen"],
   [/dente|escov|fio dental|enxaguante|higiene bucal/, "tooth"],

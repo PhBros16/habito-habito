@@ -33,6 +33,7 @@ import { Battery } from "./Battery";
 import { House } from "./House";
 import { Tooth } from "./Tooth";
 import { Phone } from "./Phone";
+import { Walker } from "./Walker";
 import type { VisualProps } from "./types";
 
 export interface VisualDef {
@@ -80,6 +81,7 @@ export const VISUALS: Record<NumericVisualKey, VisualDef> = {
   house: { name: "Casa", hint: "organizar, limpar", Component: House, bursts: true, add: "pop", remove: "ebb" },
   tooth: { name: "Dente", hint: "higiene, escovar", Component: Tooth, bursts: true, add: "twinkle", remove: "ebb" },
   phone: { name: "Celular", hint: "menos telas", Component: Phone, bursts: true, add: "pop", remove: "ebb" },
+  walker: { name: "Caminhante", hint: "caminhar, trilha, passos", Component: Walker, bursts: true, add: "step", remove: "unstep" },
 };
 
 export const VISUAL_ORDER: NumericVisualKey[] = [
@@ -114,6 +116,7 @@ export const VISUAL_ORDER: NumericVisualKey[] = [
   "house",
   "tooth",
   "phone",
+  "walker",
 ];
 
 /** Passos rápidos de "+" adequados ao tamanho da meta (copos: 1; páginas: 1/5/10; minutos: 5/10/15). */

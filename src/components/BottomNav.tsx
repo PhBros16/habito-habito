@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import type { SVGProps } from "react";
 
-export type Tab = "today" | "evolution" | "learn";
+export type Tab = "today" | "week" | "evolution" | "learn";
 
 const icon = (p: SVGProps<SVGSVGElement>) => ({
   width: 22,
@@ -24,6 +24,13 @@ const TodayIcon = () => (
     <path d="M8.5 12.5l2.4 2.4 4.6-5" />
   </svg>
 );
+const WeekIcon = () => (
+  <svg {...icon({})}>
+    <rect x="4" y="5.5" width="16" height="14" rx="3" />
+    <path d="M4 10h16M8.5 3.5v3.5M15.5 3.5v3.5" />
+    <path d="M8.5 14.2h.01M12 14.2h.01M15.5 14.2h.01" strokeWidth="2.4" />
+  </svg>
+);
 const GrowIcon = () => (
   <svg {...icon({})}>
     <path d="M12 21v-9" />
@@ -40,6 +47,7 @@ const LearnIcon = () => (
 
 const TABS: { id: Tab; label: string; Icon: () => React.JSX.Element }[] = [
   { id: "today", label: "Hoje", Icon: TodayIcon },
+  { id: "week", label: "Semana", Icon: WeekIcon },
   { id: "evolution", label: "Evolução", Icon: GrowIcon },
   { id: "learn", label: "Aprender", Icon: LearnIcon },
 ];

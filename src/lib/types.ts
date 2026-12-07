@@ -125,6 +125,7 @@ export interface Settings {
   profile?: Profile; // respostas do onboarding
   onboarded?: boolean;
   profileOfferDismissed?: boolean;
+  planner?: import("./planner").Planner; // organizador da semana
 }
 
 export interface Profile {

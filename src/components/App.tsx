@@ -14,6 +14,7 @@ import { AddHabitSheet } from "./AddHabitSheet";
 import { MoodSheet } from "./MoodSheet";
 import { BottomNav, type Tab } from "./BottomNav";
 import { LearnPage } from "./LearnPage";
+import { PlannerPage } from "./PlannerPage";
 import { EvolutionPage } from "./EvolutionPage";
 import { missedOnce, raiseSuggestion, dismissed } from "@/lib/adapt";
 import { EvolutionCard, EvolutionSheet, useEvolution } from "./EvolutionSheet";
@@ -834,6 +835,8 @@ function Main() {
 
         </>
       )}
+
+      {tab === "week" && <PlannerPage today={today} />}
 
       {tab === "evolution" && (
         <EvolutionPage

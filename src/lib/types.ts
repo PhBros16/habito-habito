@@ -28,7 +28,12 @@ export type NumericVisualKey =
   | "music"
   | "palette"
   | "code"
-  | "paw";
+  | "paw"
+  | "breath"
+  | "battery"
+  | "house"
+  | "tooth"
+  | "phone";
 export type CheckVisualKey = "stamp" | "sunrise" | "lamp" | "shield" | "pill" | "sparkle";
 export type VisualKey = NumericVisualKey | CheckVisualKey;
 export type PresetAccent =

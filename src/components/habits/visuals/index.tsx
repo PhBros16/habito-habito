@@ -30,6 +30,11 @@ import { Music } from "./Music";
 import { Palette } from "./Palette";
 import { Code } from "./Code";
 import { Paw } from "./Paw";
+import { Breath } from "./Breath";
+import { Battery } from "./Battery";
+import { House } from "./House";
+import { Tooth } from "./Tooth";
+import { Phone } from "./Phone";
 import type { VisualProps } from "./types";
 
 export interface VisualDef {
@@ -72,6 +77,11 @@ export const VISUALS: Record<NumericVisualKey, VisualDef> = {
   palette: { name: "Pintura", hint: "arte, desenho", Component: Palette, bursts: true, add: "page", remove: "pageBack" },
   code: { name: "Código", hint: "programar, projetos", Component: Code, bursts: true, add: "tick", remove: "ebb" },
   paw: { name: "Patinha", hint: "pets, passeio", Component: Paw, bursts: true, add: "pop", remove: "ebb" },
+  breath: { name: "Respiração", hint: "respirar, calma", Component: Breath, bursts: true, add: "twinkle", remove: "ebb" },
+  battery: { name: "Bateria", hint: "energia, recarga", Component: Battery, bursts: true, add: "tick", remove: "ebb" },
+  house: { name: "Casa", hint: "organizar, limpar", Component: House, bursts: true, add: "pop", remove: "ebb" },
+  tooth: { name: "Dente", hint: "higiene, escovar", Component: Tooth, bursts: true, add: "twinkle", remove: "ebb" },
+  phone: { name: "Celular", hint: "menos telas", Component: Phone, bursts: true, add: "pop", remove: "ebb" },
 };
 
 export const VISUAL_ORDER: NumericVisualKey[] = [
@@ -103,6 +113,11 @@ export const VISUAL_ORDER: NumericVisualKey[] = [
   "palette",
   "code",
   "paw",
+  "breath",
+  "battery",
+  "house",
+  "tooth",
+  "phone",
 ];
 
 /** Passos rápidos de "+" adequados ao tamanho da meta (copos: 1; páginas: 1/5/10; minutos: 5/10/15). */

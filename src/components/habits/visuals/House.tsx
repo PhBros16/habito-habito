@@ -9,14 +9,14 @@ import type { VisualProps } from "./types";
 export function House({ habit, frac, bursts, onBurstDone }: VisualProps) {
   const color = accentColor(habit.accent);
   const n = Math.round(clamp01(frac) * 4);
-  const win: [number, number][] = [[30, 44], [52, 44], [30, 60], [52, 60]];
+  const win: [number, number][] = [[30, 44], [52, 44], [30, 58], [52, 58]];
   return (
     <Scene color={color}>
       <path d="M0 76 H96 V84 H0 Z" fill={color} opacity="0.5" />
       <path d="M20 40 L42 20 L64 40 V76 H20 Z" fill="var(--bg)" stroke="var(--ink)" strokeWidth="2.2" strokeLinejoin="round" />
       <path d="M16 42 L42 18 L68 42" fill="none" stroke={color} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
       <rect x="39" y="62" width="9" height="14" rx="2" fill="var(--ink)" opacity="0.8" />
-      {win.slice(0, 3).map(([x, y], i) => (
+      {win.map(([x, y], i) => (
         <motion.rect key={i} x={x - 4} y={y - 6} width="10" height="9" rx="2" fill={color} initial={false} animate={{ opacity: i < n ? 1 : 0.15 }} transition={{ duration: 0.6 }} />
       ))}
       <motion.g style={{ transformOrigin: "78px 70px" }} animate={{ rotate: [0, 2, -2, 0] }} transition={loop(4)}>

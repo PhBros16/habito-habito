@@ -14,8 +14,6 @@ import { Plant } from "./Plant";
 import { Ring } from "./Ring";
 import { Steps } from "./Steps";
 import { Weights } from "./Weights";
-import { Track } from "./Track";
-import { Lotus } from "./Lotus";
 import { Mountain } from "./Mountain";
 import { Runner } from "./Runner";
 import { Zen } from "./Zen";
@@ -61,8 +59,8 @@ export const VISUALS: Record<NumericVisualKey, VisualDef> = {
   weights: { name: "Barra", hint: "treino, força", Component: Weights, bursts: true, add: "clack", remove: "unclack" },
   hourglass: { name: "Ampulheta", hint: "tempo de foco", Component: Hourglass, bursts: true, add: "sand", remove: "sandBack" },
   heart: { name: "Coração", hint: "gratidão, afeto", Component: Heart, bursts: true, add: "beat", remove: "ebb" },
-  track: { name: "Pista", hint: "corrida, ciclismo", Component: Track, bursts: false, add: "step", remove: "unstep" },
-  lotus: { name: "Lótus", hint: "meditar, respirar", Component: Lotus, bursts: false, add: "twinkle", remove: "ebb" },
+  track: { name: "Pista", hint: "corrida, ciclismo", Component: Runner, bursts: false, add: "step", remove: "unstep" },
+  lotus: { name: "Lótus", hint: "meditar, respirar", Component: Zen, bursts: false, add: "twinkle", remove: "ebb" },
   runner: { name: "Corredor", hint: "corrida, caminhada, pedal", Component: Runner, bursts: true, add: "step", remove: "unstep" },
   mountain: { name: "Montanha", hint: "estudo, projetos", Component: Mountain, bursts: false, add: "grow", remove: "ebb" },
   zen: { name: "Zen", hint: "meditar, respirar, yoga", Component: Zen, bursts: true, add: "twinkle", remove: "ebb" },
@@ -97,8 +95,6 @@ export const VISUAL_ORDER: NumericVisualKey[] = [
   "weights",
   "hourglass",
   "heart",
-  "track",
-  "lotus",
   "mountain",
   "runner",
   "zen",

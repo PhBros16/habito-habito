@@ -142,7 +142,7 @@ export const defaultSettings: Settings = {
   hardDayDate: null,
   offerDismissedDate: null,
   retroSeenWeek: null,
-  ambient: { rain: 0.5, wind: 0, waves: 0, piano: 0.45, fire: 0, river: 0, crickets: 0, bowl: 0, focus: 0 },
+  ambient: { rain: 0.5, wind: 0, waves: 0, piano: 0.45, fire: 0, river: 0, crickets: 0, bowl: 0, focus: 0, birds: 0, thunder: 0 },
   pauses: [],
   obstacleSeen: {},
   automaticity: {},

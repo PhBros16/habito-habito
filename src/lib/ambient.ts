@@ -5,7 +5,7 @@
  * Quatro camadas independentes (chuva, vento, ondas e piano generativo) numa mistura só.
  */
 
-export type Layer = "rain" | "wind" | "waves" | "piano" | "fire" | "river" | "crickets" | "bowl" | "focus";
+export type Layer = "rain" | "wind" | "waves" | "piano" | "fire" | "river" | "crickets" | "bowl" | "focus" | "birds" | "thunder";
 export type Levels = Record<Layer, number>;
 
 export const LAYERS: { key: Layer; label: string; group: "Natureza" | "Instrumentos" | "Foco" }[] = [
@@ -15,12 +15,14 @@ export const LAYERS: { key: Layer; label: string; group: "Natureza" | "Instrumen
   { key: "river", label: "Riacho", group: "Natureza" },
   { key: "fire", label: "Lareira", group: "Natureza" },
   { key: "crickets", label: "Noite de grilos", group: "Natureza" },
+  { key: "birds", label: "Pássaros", group: "Natureza" },
+  { key: "thunder", label: "Trovão distante", group: "Natureza" },
   { key: "piano", label: "Piano", group: "Instrumentos" },
   { key: "bowl", label: "Tigela tibetana", group: "Instrumentos" },
   { key: "focus", label: "Ruído marrom", group: "Foco" },
 ];
 
-const zero: Levels = { rain: 0, wind: 0, waves: 0, piano: 0, fire: 0, river: 0, crickets: 0, bowl: 0, focus: 0 };
+const zero: Levels = { rain: 0, wind: 0, waves: 0, piano: 0, fire: 0, river: 0, crickets: 0, bowl: 0, focus: 0, birds: 0, thunder: 0 };
 const mix = (l: Partial<Levels>): Levels => ({ ...zero, ...l });
 
 /** Garante todas as camadas (ajustes salvos antes das novas camadas só têm quatro). */
@@ -31,17 +33,27 @@ export interface Preset {
   levels: Levels;
   /** o que está dentro, em palavras */
   desc: string;
-  group: "Sons puros" | "Misturas";
+  group: "Paisagens" | "Sons puros" | "Misturas";
 }
 const pure = (name: string, key: Layer, v: number): Preset => ({ name, levels: mix({ [key]: v }), desc: `Só ${name.toLowerCase()}, sem mais nada.`, group: "Sons puros" });
+const scape = (name: string, levels: Partial<Levels>, desc: string): Preset => ({ name, levels: mix(levels), desc, group: "Paisagens" });
 
 export const PRESETS: Preset[] = [
+  scape("Floresta ao amanhecer", { birds: 0.55, river: 0.3, wind: 0.15 }, "Pássaros cantando + riacho ao longe + brisa nas folhas."),
+  scape("Praia ao entardecer", { waves: 0.65, wind: 0.22 }, "Ondas quebrando + brisa do mar."),
+  scape("Cabana na tempestade", { rain: 0.6, thunder: 0.5, fire: 0.4, wind: 0.12 }, "Chuva no telhado + trovões distantes + lareira acesa."),
+  scape("Noite no campo", { crickets: 0.55, wind: 0.12, river: 0.18 }, "Grilos + brisa + um riacho distante."),
+  scape("Cachoeira", { river: 0.85, rain: 0.18 }, "Água caindo forte, com névoa de fundo."),
+  scape("Manhã na serra", { birds: 0.45, wind: 0.3, piano: 0.15 }, "Pássaros + vento de altitude + piano suave."),
+  scape("Santuário", { bowl: 0.6, wind: 0.12, birds: 0.15 }, "Tigela tibetana + brisa + pássaros bem longe."),
   pure("Chuva", "rain", 0.6),
   pure("Riacho", "river", 0.7),
   pure("Ondas", "waves", 0.7),
   pure("Vento", "wind", 0.6),
   pure("Lareira", "fire", 0.7),
   pure("Grilos", "crickets", 0.6),
+  pure("Pássaros", "birds", 0.6),
+  pure("Trovão", "thunder", 0.6),
   pure("Piano", "piano", 0.7),
   pure("Tigela", "bowl", 0.7),
   pure("Ruído marrom", "focus", 0.6),
@@ -60,7 +72,7 @@ export const defaultLevels: Levels = PRESETS.find((p) => p.name === "Chuva e pia
 type WebkitWindow = Window & { webkitAudioContext?: typeof AudioContext };
 
 // quanto cada camada pesa na mistura final (equilíbrio de volume percebido)
-const SCALE: Levels = { rain: 0.55, wind: 0.85, waves: 0.8, piano: 1.2, fire: 0.7, river: 0.75, crickets: 1.8, bowl: 0.9, focus: 0.5 };
+const SCALE: Levels = { rain: 0.55, wind: 0.85, waves: 0.8, piano: 1.2, fire: 0.7, river: 0.75, crickets: 1.8, bowl: 0.9, focus: 0.5, birds: 1.1, thunder: 1.2 };
 const PENTA = [220, 261.63, 293.66, 329.63, 392, 440, 523.25, 587.33]; // lá menor pentatônica
 
 let ac: AudioContext | null = null;
@@ -299,6 +311,75 @@ function crickets(c: AudioContext): AudioBuffer {
   });
 }
 
+/** Pássaros: três "espécies" com cantos diferentes (trinado, assobio descendente e pios curtos), em pontos do estéreo. */
+function birdsong(c: AudioContext): AudioBuffer {
+  return stereoLoop(c, 24, (L, R, sr) => {
+    const secs = 24;
+    const tone = (t: number, f0: number, f1: number, dur: number, amp: number, pan: number, vib = 0) => {
+      const start = Math.floor(t * sr);
+      const len = Math.floor(dur * sr);
+      let ph = 0;
+      for (let i = 0; i < len; i++) {
+        const x = i / len;
+        const f = f0 + (f1 - f0) * x + (vib ? Math.sin(2 * Math.PI * vib * (i / sr)) * 90 : 0);
+        ph += (2 * Math.PI * f) / sr;
+        const env = Math.pow(Math.sin(Math.PI * x), 0.8);
+        put(L, R, start + i, (Math.sin(ph) + 0.22 * Math.sin(2 * ph)) * env * amp, pan);
+      }
+    };
+    const phrase = (kind: number, t: number, pan: number, base: number) => {
+      if (kind === 0) {
+        // trinado rápido: série de notas curtas que sobem e descem
+        const n = 6 + Math.floor(Math.random() * 6);
+        for (let k = 0; k < n; k++) tone(t + k * 0.075, base + (k % 2) * 380, base + 300 + (k % 2) * 380, 0.055, 0.07, pan);
+      } else if (kind === 1) {
+        // assobio: duas notas longas, a segunda descendo
+        tone(t, base * 0.8, base * 1.1, 0.28, 0.08, pan, 18);
+        tone(t + 0.34, base * 1.1, base * 0.7, 0.4, 0.075, pan, 22);
+      } else {
+        // pios: três notas secas e iguais
+        for (let k = 0; k < 3; k++) tone(t + k * 0.2, base * 1.2, base * 1.05, 0.09, 0.075, pan);
+      }
+    };
+    for (let voice = 0; voice < 3; voice++) {
+      const pan = [0.18, 0.55, 0.85][voice];
+      const base = [3100, 2400, 3600][voice] + rnd(-120, 120);
+      let t = rnd(0.5, 4);
+      while (t < secs - 2) {
+        phrase(voice, t, pan, base);
+        t += rnd(3, 8) + (voice === 1 ? 2 : 0);
+      }
+    }
+  });
+}
+
+/** Trovão distante: rolamento grave e longo, que sobe devagar e se apaga. */
+function thunderRolls(c: AudioContext): AudioBuffer {
+  return stereoLoop(c, 48, (L, R, sr) => {
+    const n = L.length;
+    for (const [D, ch] of [[L, 0], [R, 1]] as const) {
+      const env = new Float32Array(n);
+      for (const t0 of [rnd(2, 8), rnd(20, 28), rnd(36, 44)]) {
+        const dur = rnd(5, 8);
+        const peaks = [[0.12, 0.8], [0.3 + rnd(0, 0.15), 1], [0.6, 0.55]];
+        for (let i = 0, N = Math.floor(dur * sr); i < N; i++) {
+          const x = i / N;
+          let e = 0;
+          for (const [px, pa] of peaks) e += pa * Math.exp(-Math.pow((x - px) / 0.1, 2));
+          env[(Math.floor((t0 + ch * 0.4) * sr) + i) % n] += e * Math.pow(1 - x, 1.2);
+        }
+      }
+      let b = 0, b2 = 0;
+      for (let i = 0; i < n; i++) {
+        const w = Math.random() * 2 - 1;
+        b = (b + 0.012 * w) / 1.012;
+        b2 = b2 * 0.97 + b * 0.03; // segundo passo: só o que é bem grave
+        D[i] = b2 * 8 * env[i];
+      }
+    }
+  });
+}
+
 function build(): AudioContext | null {
   if (ac) return ac;
   if (typeof window === "undefined") return null;
@@ -414,6 +495,13 @@ function build(): AudioContext | null {
 
   // grilos
   loopOf(c, crickets(c)).connect(layerGain.crickets);
+
+  // pássaros e trovão distante
+  loopOf(c, birdsong(c)).connect(layerGain.birds);
+  const thunderLp = c.createBiquadFilter();
+  thunderLp.type = "lowpass";
+  thunderLp.frequency.value = 180;
+  loopOf(c, thunderRolls(c)).connect(thunderLp).connect(layerGain.thunder);
 
   // foco: ruído marrom suave e constante
   const focusLp = c.createBiquadFilter();

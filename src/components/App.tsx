@@ -15,6 +15,7 @@ import { MoodSheet } from "./MoodSheet";
 import { BottomNav, type Tab } from "./BottomNav";
 import { LearnPage } from "./LearnPage";
 import { PlannerPage } from "./PlannerPage";
+import { PlannerToday } from "./PlannerToday";
 import { EvolutionPage } from "./EvolutionPage";
 import { missedOnce, raiseSuggestion, dismissed } from "@/lib/adapt";
 import { EvolutionCard, EvolutionSheet, useEvolution } from "./EvolutionSheet";
@@ -568,6 +569,7 @@ function Main() {
 
       {/* check-in de humor e energia */}
       <div className="mt-5">
+        {isToday && <PlannerToday today={today} onOpen={() => setTab("week")} />}
         <CheckIn key={selected} date={selected} isToday={isToday} onOpenDiary={() => setDiaryOpen(true)} onOpenMood={() => setMoodOpen(true)} />
       </div>
 

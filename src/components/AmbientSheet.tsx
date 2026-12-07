@@ -122,27 +122,35 @@ function Body() {
         <p className="text-sm text-muted">{playing ? "Tocando" : "Toque para começar"}</p>
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        {PRESETS.map((p) => {
-          const active = same(levels, p.levels);
-          return (
-            <button
-              key={p.name}
-              type="button"
-              aria-pressed={active}
-              onClick={() => setLocal(p.levels)}
-              className="rounded-full border px-3.5 py-3 text-sm transition-colors"
-              style={{
-                borderColor: active ? accentColor("sage") : "var(--line)",
-                background: active ? "color-mix(in srgb, var(--sage) 16%, transparent)" : "transparent",
-                color: active ? "var(--ink)" : "var(--muted)",
-              }}
-            >
-              {p.name}
-            </button>
-          );
-        })}
-      </div>
+      {(["Sons puros", "Misturas"] as const).map((group) => (
+        <div key={group}>
+          <h3 className="text-sm text-muted">{group}</h3>
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            {PRESETS.filter((p) => p.group === group).map((p) => {
+              const active = same(levels, p.levels);
+              return (
+                <button
+                  key={p.name}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setLocal(p.levels)}
+                  className="rounded-full border px-3.5 py-3 text-sm transition-colors"
+                  style={{
+                    borderColor: active ? accentColor("sage") : "var(--line)",
+                    background: active ? "color-mix(in srgb, var(--sage) 16%, transparent)" : "transparent",
+                    color: active ? "var(--ink)" : "var(--muted)",
+                  }}
+                >
+                  {p.name}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+      <p className="-mt-3 min-h-5 text-[13px] text-muted" aria-live="polite">
+        {PRESETS.find((p) => same(levels, p.levels))?.desc ?? "Mistura personalizada."}
+      </p>
 
       <div className="rounded-2xl border border-line px-4 py-1">
         <button

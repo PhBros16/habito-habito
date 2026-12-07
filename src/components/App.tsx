@@ -23,6 +23,7 @@ import { AboutSheet } from "./AboutSheet";
 import { HabitDetailSheet } from "./HabitDetailSheet";
 import { goalOf, isPeriodic, periodDone } from "@/lib/periods";
 import { SettingsSheet } from "./SettingsSheet";
+import { normalizeLevels, setLevels } from "@/lib/ambient";
 import { StatsSheet } from "./StatsSheet";
 import { WeekReviewSheet } from "./WeekReviewSheet";
 import { AmbientSheet } from "./AmbientSheet";
@@ -59,6 +60,14 @@ export function App() {
 function Home() {
   const { ready } = useHabits();
   const { settings, habits } = useHabits();
+  // o motor de som começa já com a mistura salva (ex.: ao tocar pela tela de bloqueio, sem abrir a folha)
+  const savedMix = useRef(false);
+  useEffect(() => {
+    if (ready && !savedMix.current) {
+      savedMix.current = true;
+      setLevels(normalizeLevels(settings.ambient));
+    }
+  }, [ready, settings.ambient]);
   if (!ready) return <Skeleton />;
   return (
     <>

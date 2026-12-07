@@ -4,7 +4,7 @@ import { useState } from "react";
 import { AnimatePresence } from "motion/react";
 import { Collapse } from "./Collapse";
 import { NumField } from "./NumField";
-import { suggestVisual } from "@/lib/suggest";
+import { suggestVisual, visualMatches } from "@/lib/suggest";
 import { motion } from "motion/react";
 import { Sheet } from "./Sheet";
 import { accentColor, accentSoft, customAccent, rgbOfAccent } from "./habits/shared";
@@ -238,6 +238,7 @@ function HabitForm({
   const [time, setTime] = useState(initial?.reminder?.time ?? "08:00");
   const [colorOpen, setColorOpen] = useState(false);
   const [visualOpen, setVisualOpen] = useState(false);
+  const [visualQuery, setVisualQuery] = useState("");
 
   const goalMax = mode === "week" ? 7 : 31;
   const suggested = visualPick ? null : suggestVisual(name, kind);
@@ -404,11 +405,26 @@ function HabitForm({
         open={visualOpen}
         onToggle={setVisualOpen}
       >
+        {kind !== "check" && (
+          <input
+            type="search"
+            value={visualQuery}
+            onChange={(e) => setVisualQuery(e.target.value)}
+            placeholder="Buscar: corrida, violão, café, pet…"
+            aria-label="Buscar visual"
+            className={field + " mb-2 py-2 text-sm"}
+          />
+        )}
         <div className={kind === "check" ? "grid grid-cols-3 gap-2" : "grid grid-cols-4 gap-2"}>
-          {(kind === "check" ? CHECK_VISUAL_ORDER : VISUAL_ORDER).map((v) => (
-            <VisualTile key={v} visual={v} accent={accent} selected={visual === v} onPick={() => setVisualPick(v)} />
-          ))}
+          {(kind === "check" ? CHECK_VISUAL_ORDER : VISUAL_ORDER)
+            .filter((v) => kind === "check" || visual === v || visualMatches(visualQuery, v, VISUALS[v as NumericVisualKey].name, VISUALS[v as NumericVisualKey].hint))
+            .map((v) => (
+              <VisualTile key={v} visual={v} accent={accent} selected={visual === v} onPick={() => setVisualPick(v)} />
+            ))}
         </div>
+        {kind !== "check" && visualQuery.trim() && !VISUAL_ORDER.some((v) => v !== visual && visualMatches(visualQuery, v, VISUALS[v].name, VISUALS[v].hint)) && (
+          <p className="mt-2 text-[12px] text-muted">Nada específico para isso ainda. Escolha o que mais combina.</p>
+        )}
       </Collapse>
 
       <div className="flex flex-col gap-2">

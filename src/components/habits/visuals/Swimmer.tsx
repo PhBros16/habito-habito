@@ -5,7 +5,8 @@ import { accentColor } from "../shared";
 import { INK, Rise, Scene, SPR, clamp01, loop } from "./kit";
 import type { VisualProps } from "./types";
 
-const wave = (o: number, a: number) => `M${o} 56 q6 -${a} 12 0 t12 0 t12 0 t12 0 t12 0 V86 H${o} Z`;
+/** Uma faixa de ondas com período 24: deslocar 24 unidades fecha o ciclo sem emenda. */
+const wave = (a: number) => `M-24 56 ${"q6 -" + a + " 12 0 t12 0 ".repeat(10)} V86 H-24 Z`;
 
 /** Nadador numa raia: braçada em ciclo, ondas deslizando, bolhas a cada avanço. */
 export function Swimmer({ habit, value, frac, bursts, onBurstDone }: VisualProps) {
@@ -32,14 +33,10 @@ export function Swimmer({ habit, value, frac, bursts, onBurstDone }: VisualProps
         </motion.g>
       </motion.g>
       <motion.g animate={{ x: [0, -24] }} transition={loop(value > 0 ? 1.6 : 3.4, 0, "linear")}>
-        <path d={wave(0, 4)} fill={color} opacity="0.35" />
-        <path d={wave(48, 4)} fill={color} opacity="0.35" />
-        <path d={wave(96, 4)} fill={color} opacity="0.35" />
+        <path d={wave(4)} fill={color} opacity="0.34" />
       </motion.g>
       <motion.g animate={{ x: [-24, 0] }} transition={loop(value > 0 ? 2.2 : 4.2, 0, "linear")}>
-        <path d={`${wave(-24, 3).replace("V86", "V86")}`} fill={color} opacity="0.3" transform="translate(0 7)" />
-        <path d={wave(24, 3)} fill={color} opacity="0.3" transform="translate(0 7)" />
-        <path d={wave(72, 3)} fill={color} opacity="0.3" transform="translate(0 7)" />
+        <path d={wave(3)} fill={color} opacity="0.28" transform="translate(0 7)" />
       </motion.g>
       <Rise bursts={bursts} onBurstDone={onBurstDone} color={color} origin={[x, 74]} spread={20} height={26} count={4} d="M0 -2.2 A2.2 2.2 0 1 1 0 2.2 A2.2 2.2 0 1 1 0 -2.2" />
     </Scene>

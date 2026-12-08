@@ -25,12 +25,12 @@ export function Music({ habit, frac, bursts, onBurstDone }: VisualProps) {
         return (
           <motion.g key={i} initial={false} animate={{ scale: on ? 1 : 0, opacity: on ? 1 : 0 }} transition={{ type: "spring", stiffness: 260, damping: 14 }} style={{ transformOrigin: `${22 + i * 8.4}px ${64 - p * 3}px` }}>
             <motion.g animate={last ? { y: [0, -3, 0] } : { y: 0 }} transition={last ? loop(0.8) : undefined}>
-              <path d={NOTE_D} fill={i % 3 === 0 ? color : "var(--ink)"} transform={`translate(${22 + i * 8.4} ${64 - p * 3})`} />
+              <path d={NOTE_D} fill={i % 3 === 0 ? color : "var(--ink)"} transform={`translate(${22 + i * 8.4} ${64 - p * 3}) scale(1.35)`} />
             </motion.g>
           </motion.g>
         );
       })}
-      <Rise bursts={bursts} onBurstDone={onBurstDone} color={color} origin={[22 + Math.max(0, n - 1) * 8.4, 50]} spread={12} height={30} count={3} d={NOTE_D} size={0.9} />
+      <Rise bursts={bursts} onBurstDone={onBurstDone} color={color} origin={[22 + Math.max(0, n - 1) * 8.4, 50]} spread={12} height={30} count={3} d={NOTE_D} size={1.2} />
     </Scene>
   );
 }

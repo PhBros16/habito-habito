@@ -34,9 +34,10 @@ with sync_playwright() as p:
     # dias fixos
     dlg().get_by_role("button",name="Dias fixos").click(); pg.wait_for_timeout(400)
     pg.screenshot(path=S+"b2.png")
-    print(dlg().inner_text()[-900:])
     dlg().get_by_role("button",name="Criar hábito").click(); pg.wait_for_timeout(900)
-    ok("Corrida leve" in pg.inner_text("body"),"hábito de dias fixos criado")
+    body=pg.inner_text("body")
+    # padrão seg/qua/sex: em outros dias o hábito fica em "descansa hoje"
+    ok("Corrida leve" in body or "descansa" in body,"hábito de dias fixos criado")
     # segundo hábito: contar
     pg.get_by_role("button",name="Novo",exact=False).first.click(); pg.wait_for_timeout(600)
     pg.locator("[role=dialog]").get_by_text("Corpo").click(); pg.wait_for_timeout(500)

@@ -12,7 +12,6 @@ import { Jar } from "./Jar";
 import { Moon } from "./Moon";
 import { Plant } from "./Plant";
 import { Ring } from "./Ring";
-import { Steps } from "./Steps";
 import { Barbell } from "./Barbell";
 import { Mountain } from "./Mountain";
 import { Runner } from "./Runner";
@@ -54,7 +53,7 @@ export const VISUALS: Record<NumericVisualKey, VisualDef> = {
   beads: { name: "Contas", hint: "séries, tarefas", Component: Beads, bursts: false, add: "pop", remove: "ebb" },
   moon: { name: "Lua", hint: "sono, descanso", Component: Moon, bursts: true, add: "twinkle", remove: "ebb" },
   plant: { name: "Planta", hint: "crescer, praticar", Component: Plant, bursts: true, add: "grow", remove: "wilt" },
-  steps: { name: "Pegadas", hint: "caminhar, correr", Component: Steps, bursts: false, add: "step", remove: "unstep" },
+  steps: { name: "Pegadas", hint: "caminhar, correr", Component: Walker, bursts: true, add: "step", remove: "unstep" },
   jar: { name: "Pote", hint: "dinheiro, poupar", Component: Jar, bursts: true, add: "coin", remove: "coinOut" },
   flame: { name: "Chama", hint: "foco, intensidade", Component: Flame, bursts: true, add: "whoosh", remove: "snuff" },
   weights: { name: "Barra", hint: "treino, força", Component: Barbell, bursts: true, add: "clack", remove: "unclack" },
@@ -91,7 +90,6 @@ export const VISUAL_ORDER: NumericVisualKey[] = [
   "beads",
   "moon",
   "plant",
-  "steps",
   "jar",
   "flame",
   "weights",

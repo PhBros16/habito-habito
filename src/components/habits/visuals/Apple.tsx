@@ -6,7 +6,7 @@ import { INK, Rise, Scene, SPR, clamp01, loop } from "./kit";
 import type { VisualProps } from "./types";
 import { useId } from "react";
 
-const BITES: [number, number, number][] = [[30, 44, 17], [30, 62, 17], [66, 44, 17], [66, 62, 17], [48, 32, 12], [48, 76, 12]];
+const BITES: [number, number, number][] = [[30, 44, 14], [66, 44, 14], [30, 62, 14], [66, 62, 14], [48, 31, 10], [48, 77, 10]];
 
 /** Maçã que vai sendo mordida (frutas, porções); no final sobra o miolo. */
 export function Apple({ habit, frac, bursts, onBurstDone }: VisualProps) {

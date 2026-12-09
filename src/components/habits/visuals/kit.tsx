@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
 import { motion, useAnimationFrame } from "motion/react";
 import type { Burst } from "./types";
 
@@ -101,66 +101,79 @@ const SHO: P = [0.6, -12.4]; // ombro (relativo ao quadril)
 /** Pose da caminhada/corrida em função da fase `p` (radianos). Cada perna: quadril → joelho → tornozelo → ponta do pé. */
 function pose(mode: "run" | "walk", p: number) {
   const run = mode === "run";
-  const A = run ? 9.5 : 6.2; // meia-passada
-  const L = run ? 9.5 : 4.2; // altura do passo
-  const gy = run ? GROUND + 1 : GROUND;
+  const A = run ? 8 : 5.6; // meia-passada
+  const L = run ? 6.2 : 3.4; // altura do passo
+  const gy = run ? GROUND + 0.6 : GROUND;
   const leg = (ph: number): P[] => {
     const s = Math.sin(ph), c = Math.cos(ph);
-    const fx = -A * c + (run ? 1.5 : 0.5);
-    const fy = gy - L * Math.max(0, s) ** (run ? 1.3 : 1.6);
+    const sw = Math.max(0, s);
+    const fx = -A * c + (run ? 1 : 0.4);
+    const fy = gy - L * sw ** 1.4;
     const k = ik2(0, 0, fx, fy, 8.6, 8.6, -1);
-    return [[0, 0], k, [fx, fy], [fx + 3.8, fy + (run && s > 0.2 ? -0.6 : 0)]];
+    const toe = (run ? 3.4 : 3.8);
+    return [[0, 0], k, [fx, fy], [fx + toe, fy + (sw > 0.3 ? 0.9 : 0)]];
   };
   const arm = (ph: number): P[] => {
-    const sw = (run ? 0.95 : 0.5) * Math.cos(ph); // + = para frente
-    const bend = run ? 1.35 : 0.3 + 0.25 * Math.max(0, sw);
-    const e: P = [SHO[0] + 7 * Math.sin(sw), SHO[1] + 7 * Math.cos(sw)];
+    const sw = (run ? 0.8 : 0.42) * Math.cos(ph); // + = para frente
+    const bend = run ? 1.25 + 0.25 * Math.max(0, sw) : 0.25 + 0.3 * Math.max(0, sw);
+    const e: P = [SHO[0] + 6.6 * Math.sin(sw), SHO[1] + 6.6 * Math.cos(sw)];
     const fa = sw + bend;
-    return [SHO, e, [e[0] + 6.4 * Math.sin(fa), e[1] + 6.4 * Math.cos(fa)]];
+    return [SHO, e, [e[0] + 6 * Math.sin(fa), e[1] + 6 * Math.cos(fa)]];
   };
   return {
     near: leg(p), far: leg(p + Math.PI),
     armNear: arm(p + Math.PI), armFar: arm(p),
-    bob: -(run ? 1.5 : 0.8) * Math.abs(Math.sin(p)),
+    bob: -(run ? 1.2 : 0.7) * Math.abs(Math.sin(p)),
   };
 }
 
-const poly = (a: P[]) => pts(...a);
+/** Membro afilado: o primeiro osso é mais grosso que o segundo, tudo com pontas redondas (juntas contínuas). */
+const Limb = ({ r, c, w1, w2, w3 }: { r: React.Ref<SVGGElement>; c: string; w1: number; w2: number; w3?: number }) => (
+  <g ref={r} stroke={c} {...LIMB}>
+    <line strokeWidth={w1} /><line strokeWidth={w2} />{w3 != null && <line strokeWidth={w3} />}
+  </g>
+);
+const setLimb = (g: SVGGElement | null, pts3: P[]) => {
+  if (!g) return;
+  const ls = g.children;
+  for (let i = 0; i < ls.length; i++) {
+    const a = pts3[i], b = pts3[i + 1];
+    ls[i].setAttribute("x1", a[0].toFixed(2)); ls[i].setAttribute("y1", a[1].toFixed(2));
+    ls[i].setAttribute("x2", b[0].toFixed(2)); ls[i].setAttribute("y2", b[1].toFixed(2));
+  }
+};
 
 /**
- * Pessoa de perfil, olhando para a direita, animada por cinemática inversa (um traço contínuo por membro).
+ * Pessoa de perfil, olhando para a direita, animada por cinemática inversa.
  * A origem é o quadril; o chão fica 15.6 unidades abaixo. `pack` desenha uma mochila na cor dada.
  */
 export function Person({ mode, T, pack, shirt = "var(--ink)" }: { mode: "run" | "walk"; T: number; pack?: string; shirt?: string }) {
   const body = useRef<SVGGElement>(null);
-  const legNear = useRef<SVGPolylineElement>(null);
-  const legFar = useRef<SVGPolylineElement>(null);
-  const armNear = useRef<SVGPolylineElement>(null);
-  const armFar = useRef<SVGPolylineElement>(null);
-  const init = pose(mode, 0);
-  useTick((t) => {
-    const q = pose(mode, (t / T) * Math.PI * 2);
-    legNear.current?.setAttribute("points", poly(q.near));
-    legFar.current?.setAttribute("points", poly(q.far));
-    armNear.current?.setAttribute("points", poly(q.armNear));
-    armFar.current?.setAttribute("points", poly(q.armFar));
+  const legNear = useRef<SVGGElement>(null);
+  const legFar = useRef<SVGGElement>(null);
+  const armNear = useRef<SVGGElement>(null);
+  const armFar = useRef<SVGGElement>(null);
+  const lean = mode === "run" ? 2.4 : 0.9;
+  const tick = (ph: number) => {
+    const q = pose(mode, ph);
+    const sh = (a: P[]): P[] => a.map(([x, y]) => [x + lean, y]);
+    setLimb(legNear.current, q.near); setLimb(legFar.current, q.far);
+    setLimb(armNear.current, sh(q.armNear)); setLimb(armFar.current, sh(q.armFar));
     body.current?.setAttribute("transform", `translate(0 ${q.bob.toFixed(2)})`);
-  });
-  const lean = mode === "run" ? 2.2 : 0.8;
+  };
+  useTick((t) => tick((t / T) * Math.PI * 2));
+  useLayoutEffect(() => tick(0));
   const sx = SHO[0] + lean, sy = SHO[1];
   return (
     <g ref={body}>
-      <polyline ref={legFar} points={poly(init.far)} {...LIMB} stroke={FAR} strokeWidth="3.4" />
-      <g transform={`translate(${lean} 0)`}>
-        <polyline ref={armFar} points={poly(init.armFar)} {...LIMB} stroke={FAR} strokeWidth="3" />
-      </g>
-      {pack && <rect x={-5.4} y={-12.6} width="5.8" height="9.8" rx="2.8" fill={pack} />}
-      <line x1="0" y1="0" x2={sx} y2={sy} {...LIMB} stroke={shirt} strokeWidth="6" />
-      <circle cx={sx + 1.4} cy={sy - 6.6} r="4.2" fill="var(--ink)" />
-      <polyline ref={legNear} points={poly(init.near)} {...LIMB} stroke="var(--ink)" strokeWidth="3.6" />
-      <g transform={`translate(${lean} 0)`}>
-        <polyline ref={armNear} points={poly(init.armNear)} {...LIMB} stroke="var(--ink)" strokeWidth="3.2" />
-      </g>
+      <Limb r={legFar} c={FAR} w1={4.4} w2={3.5} w3={3} />
+      <Limb r={armFar} c={FAR} w1={3.4} w2={2.9} />
+      {pack && <rect x={-5.6} y={-12.8} width="6" height="10" rx="3" fill={pack} />}
+      <line x1="0.2" y1="-0.5" x2={sx} y2={sy + 0.5} {...LIMB} stroke={shirt} strokeWidth="7" />
+      <line x1={sx} y1={sy} x2={sx + 0.9} y2={sy - 3.6} {...LIMB} stroke="var(--ink)" strokeWidth="3" />
+      <circle cx={sx + 1.5} cy={sy - 6.6} r="4" fill="var(--ink)" />
+      <Limb r={legNear} c="var(--ink)" w1={4.6} w2={3.6} w3={3.1} />
+      <Limb r={armNear} c="var(--ink)" w1={3.6} w2={3} />
     </g>
   );
 }

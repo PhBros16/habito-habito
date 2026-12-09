@@ -22,12 +22,12 @@ export function Swimmer({ habit, value, frac, bursts, onBurstDone }: VisualProps
   const legA = useRef<SVGPolylineElement>(null);
   const legB = useRef<SVGPolylineElement>(null);
   useTick((t) => {
-    const R = 11.5;
+    const R = 13;
     const set = (el: SVGPolylineElement | null, u: number, op: number) => {
       if (!el) return;
       const hand: [number, number] = [SH[0] - R * Math.cos(u), SH[1] - R * Math.sin(u) * 1.05];
       const over = Math.sin(u) > 0;
-      const e = ik2(SH[0], SH[1], hand[0], hand[1], 7.6, 7.6, over ? 1 : -1);
+      const e = ik2(SH[0], SH[1], hand[0], hand[1], 8.2, 8.2, over ? 1 : -1);
       el.setAttribute("points", pts(SH, e, hand));
       el.setAttribute("stroke-opacity", String(op));
     };
@@ -35,7 +35,7 @@ export function Swimmer({ habit, value, frac, bursts, onBurstDone }: VisualProps
     set(armB.current, t * w + Math.PI, 1);
     const k = Math.sin(t * w * 3.2);
     const leg = (el: SVGPolylineElement | null, k: number) =>
-      el?.setAttribute("points", pts(HIP, [HIP[0] - 7.5, HIP[1] + 1.4 * k], [HIP[0] - 15, HIP[1] + 3 * k]));
+      el?.setAttribute("points", pts(HIP, [HIP[0] - 8, HIP[1] + 1.2 * k], [HIP[0] - 16, HIP[1] + 2.6 * k]));
     leg(legA.current, k);
     leg(legB.current, -k);
   });
@@ -51,10 +51,11 @@ export function Swimmer({ habit, value, frac, bursts, onBurstDone }: VisualProps
           <motion.g animate={{ y: [0, -0.9, 0] }} transition={loop(1.7)}>
             <polyline ref={legB} fill="none" stroke={FAR} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
             <polyline ref={armB} fill="none" stroke={FAR} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-            <line x1={HIP[0]} y1={HIP[1]} x2={SH[0]} y2={SH[1]} stroke="var(--ink)" strokeWidth="5.6" strokeLinecap="round" />
+            <line x1={HIP[0]} y1={HIP[1]} x2={SH[0] + 1} y2={SH[1]} stroke="var(--ink)" strokeWidth="6.6" strokeLinecap="round" />
+            <line x1={SH[0] + 1} y1={SH[1]} x2="4" y2="-0.4" stroke="var(--ink)" strokeWidth="3.2" strokeLinecap="round" />
             <polyline ref={legA} fill="none" stroke="var(--ink)" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
-            <circle cx="6" cy="-0.4" r="4.5" fill="var(--ink)" />
-            <path d="M1.4 -1 A4.5 4.5 0 0 1 9.4 -3 L7.6 -0.2 Z" fill={color} />
+            <circle cx="7" cy="-0.4" r="4.2" fill="var(--ink)" />
+            <path d="M2.8 -1 A4.2 4.2 0 0 1 10.2 -3 L8.2 -0.2 Z" fill={color} />
             <polyline ref={arm} fill="none" stroke="var(--ink)" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
           </motion.g>
         </g>

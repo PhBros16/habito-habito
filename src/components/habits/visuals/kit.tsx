@@ -133,30 +133,33 @@ const poly = (a: P[]) => pts(...a);
  */
 export function Person({ mode, T, pack, shirt = "var(--ink)" }: { mode: "run" | "walk"; T: number; pack?: string; shirt?: string }) {
   const body = useRef<SVGGElement>(null);
-  const ref = { ln: useRef<SVGPolylineElement>(null), lf: useRef<SVGPolylineElement>(null), an: useRef<SVGPolylineElement>(null), af: useRef<SVGPolylineElement>(null) };
+  const legNear = useRef<SVGPolylineElement>(null);
+  const legFar = useRef<SVGPolylineElement>(null);
+  const armNear = useRef<SVGPolylineElement>(null);
+  const armFar = useRef<SVGPolylineElement>(null);
   const init = pose(mode, 0);
   useTick((t) => {
     const q = pose(mode, (t / T) * Math.PI * 2);
-    ref.ln.current?.setAttribute("points", poly(q.near));
-    ref.lf.current?.setAttribute("points", poly(q.far));
-    ref.an.current?.setAttribute("points", poly(q.armNear));
-    ref.af.current?.setAttribute("points", poly(q.armFar));
+    legNear.current?.setAttribute("points", poly(q.near));
+    legFar.current?.setAttribute("points", poly(q.far));
+    armNear.current?.setAttribute("points", poly(q.armNear));
+    armFar.current?.setAttribute("points", poly(q.armFar));
     body.current?.setAttribute("transform", `translate(0 ${q.bob.toFixed(2)})`);
   });
   const lean = mode === "run" ? 2.2 : 0.8;
   const sx = SHO[0] + lean, sy = SHO[1];
   return (
     <g ref={body}>
-      <polyline ref={ref.lf} points={poly(init.far)} {...LIMB} stroke={FAR} strokeWidth="3.4" />
+      <polyline ref={legFar} points={poly(init.far)} {...LIMB} stroke={FAR} strokeWidth="3.4" />
       <g transform={`translate(${lean} 0)`}>
-        <polyline ref={ref.af} points={poly(init.armFar)} {...LIMB} stroke={FAR} strokeWidth="3" />
+        <polyline ref={armFar} points={poly(init.armFar)} {...LIMB} stroke={FAR} strokeWidth="3" />
       </g>
       {pack && <rect x={-5.4} y={-12.6} width="5.8" height="9.8" rx="2.8" fill={pack} />}
       <line x1="0" y1="0" x2={sx} y2={sy} {...LIMB} stroke={shirt} strokeWidth="6" />
       <circle cx={sx + 1.4} cy={sy - 6.6} r="4.2" fill="var(--ink)" />
-      <polyline ref={ref.ln} points={poly(init.near)} {...LIMB} stroke="var(--ink)" strokeWidth="3.6" />
+      <polyline ref={legNear} points={poly(init.near)} {...LIMB} stroke="var(--ink)" strokeWidth="3.6" />
       <g transform={`translate(${lean} 0)`}>
-        <polyline ref={ref.an} points={poly(init.armNear)} {...LIMB} stroke="var(--ink)" strokeWidth="3.2" />
+        <polyline ref={armNear} points={poly(init.armNear)} {...LIMB} stroke="var(--ink)" strokeWidth="3.2" />
       </g>
     </g>
   );

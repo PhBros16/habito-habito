@@ -1,4 +1,5 @@
 import type { Habit } from "./types";
+import type { Planner } from "./planner";
 
 const DAY_KEYS = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
 
@@ -59,7 +60,7 @@ const stamp = (d: Date) =>
   `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
 
 /** Arquivo de calendário com um evento recorrente (e alarme) por lembrete: funciona com o app fechado. */
-export function icsFor(habits: Habit[], now = new Date()): string {
+export function icsFor(habits: Habit[], now = new Date(), planner?: Planner): string {
   const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Enso//Lembretes//PT", "CALSCALE:GREGORIAN"];
   for (const h of habits) {
     const r = h.reminder;
@@ -85,12 +86,34 @@ export function icsFor(habits: Habit[], now = new Date()): string {
       "END:VEVENT"
     );
   }
+  // afazeres do Organizador que têm horário: um evento semanal nos dias em que valem
+  for (const it of planner?.items ?? []) {
+    if (!it.time || !it.days.length) continue;
+    const [hh, mm] = it.time.split(":").map(Number);
+    const t = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}${String(m % 60).padStart(2, "0")}00`;
+    lines.push(
+      "BEGIN:VEVENT",
+      `UID:enso-plan-${it.id}@enso`,
+      `DTSTAMP:${stamp(now)}T000000Z`,
+      `DTSTART:${stamp(now)}T${t(hh * 60 + mm)}`,
+      `DTEND:${stamp(now)}T${t(hh * 60 + mm + 30)}`,
+      `RRULE:FREQ=WEEKLY;BYDAY=${it.days.map((d) => DAY_KEYS[d]).join(",")}`,
+      `SUMMARY:${it.title.replace(/[,;\n]/g, " ")}`,
+      "DESCRIPTION:Do seu Organizador no Enso.",
+      "BEGIN:VALARM",
+      "ACTION:DISPLAY",
+      "DESCRIPTION:Enso",
+      "TRIGGER:PT0M",
+      "END:VALARM",
+      "END:VEVENT"
+    );
+  }
   lines.push("END:VCALENDAR");
   return lines.join("\r\n");
 }
 
-export function downloadIcs(habits: Habit[]) {
-  const blob = new Blob([icsFor(habits)], { type: "text/calendar" });
+export function downloadIcs(habits: Habit[], planner?: Planner) {
+  const blob = new Blob([icsFor(habits, new Date(), planner)], { type: "text/calendar" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = "enso-lembretes.ics";

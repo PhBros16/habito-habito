@@ -63,6 +63,7 @@ export function SettingsSheet({
   onOpenDiary: () => void;
 }) {
   const { settings, updateSettings, exportJson, habits } = useHabits();
+  const timedPlan = (settings.planner?.items ?? []).filter((i) => i.time).length;
   const [notif, setNotif] = useState(notificationState());
   const withReminder = habits.filter((h) => h.reminder);
 
@@ -156,14 +157,14 @@ export function SettingsSheet({
           )}
           <button
             type="button"
-            disabled={withReminder.length === 0}
-            onClick={() => downloadIcs(habits)}
+            disabled={withReminder.length + timedPlan === 0}
+            onClick={() => downloadIcs(habits, settings.planner)}
             className="min-h-12 rounded-2xl border border-line px-4 py-3 text-left text-sm disabled:opacity-50"
           >
-            Levar lembretes para o calendário (.ics)
+            Levar lembretes e horários para o calendário (.ics)
             <span className="block text-[13px] text-muted">
-              {withReminder.length === 0
-                ? "Defina um horário em “Mais opções” ao editar um hábito."
+              {withReminder.length + timedPlan === 0
+                ? "Defina um horário em um hábito (“Mais opções”) ou num afazer do Organizador (Editar)."
                 : "Tocam no horário mesmo com o app fechado."}
             </span>
           </button>

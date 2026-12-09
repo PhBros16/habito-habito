@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { motion } from "motion/react";
 import { accentColor } from "../shared";
-import { Rise, Scene, SPR, clamp01, ik2, loop, pts, useTick } from "./kit";
+import { FAR, Rise, Scene, SPR, clamp01, ik2, loop, pts, useTick } from "./kit";
 import type { VisualProps } from "./types";
 
 const Wheel = ({ cx, T }: { cx: number; T: number }) => (
@@ -68,7 +68,7 @@ export function Bike({ habit, value, frac, bursts, onBurstDone }: VisualProps) {
           <Wheel cx={26} T={T} />
           <path d="M0 0 L9 -13 L20 -13 L26 0 M9 -13 L12 -1 L20 -13 M20 -13 L19.5 -18 M16.5 -18.5 L22.5 -18.5" fill="none" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
           <path d="M5.5 -14 h7" stroke="var(--ink)" strokeWidth="2.4" strokeLinecap="round" />
-          <polyline ref={legB} fill="none" stroke="var(--ink)" strokeOpacity="0.5" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+          <polyline ref={legB} fill="none" stroke={FAR} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
           <line ref={crank} stroke="var(--ink)" strokeWidth="1.6" strokeLinecap="round" />
           <line x1={H[0]} y1={H[1]} x2={S[0]} y2={S[1]} stroke={color} strokeWidth="5.4" strokeLinecap="round" />
           <line x1={S[0]} y1={S[1]} x2={S[0] + 1.6} y2={S[1] - 3} stroke="var(--ink)" strokeWidth="3.2" strokeLinecap="round" />

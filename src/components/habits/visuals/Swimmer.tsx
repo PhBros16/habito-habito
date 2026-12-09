@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { motion } from "motion/react";
 import { accentColor } from "../shared";
-import { INK, Rise, Scene, SPR, clamp01, ik2, loop, pts, useTick } from "./kit";
+import { FAR, INK, Rise, Scene, SPR, clamp01, ik2, loop, pts, useTick } from "./kit";
 import type { VisualProps } from "./types";
 
 /** Uma faixa de ondas com período 24: deslocar 24 unidades fecha o ciclo sem emenda. */
@@ -19,8 +19,8 @@ export function Swimmer({ habit, value, frac, bursts, onBurstDone }: VisualProps
   const w = value > 0 ? 3.6 : 1.8; // rad/s
   const arm = useRef<SVGPolylineElement>(null);
   const armB = useRef<SVGPolylineElement>(null);
-  const legA = useRef<SVGLineElement>(null);
-  const legB = useRef<SVGLineElement>(null);
+  const legA = useRef<SVGPolylineElement>(null);
+  const legB = useRef<SVGPolylineElement>(null);
   useTick((t) => {
     const R = 11.5;
     const set = (el: SVGPolylineElement | null, u: number, op: number) => {
@@ -32,10 +32,12 @@ export function Swimmer({ habit, value, frac, bursts, onBurstDone }: VisualProps
       el.setAttribute("stroke-opacity", String(op));
     };
     set(arm.current, t * w, 1);
-    set(armB.current, t * w + Math.PI, 0.55);
+    set(armB.current, t * w + Math.PI, 1);
     const k = Math.sin(t * w * 3.2);
-    legA.current?.setAttribute("y2", String(HIP[1] + 2.4 * k));
-    legB.current?.setAttribute("y2", String(HIP[1] - 2.4 * k));
+    const leg = (el: SVGPolylineElement | null, k: number) =>
+      el?.setAttribute("points", pts(HIP, [HIP[0] - 7.5, HIP[1] + 1.4 * k], [HIP[0] - 15, HIP[1] + 3 * k]));
+    leg(legA.current, k);
+    leg(legB.current, -k);
   });
   return (
     <Scene color={color}>
@@ -45,14 +47,14 @@ export function Swimmer({ habit, value, frac, bursts, onBurstDone }: VisualProps
       ))}
       <line x1="0" y1="46.6" x2="96" y2="46.6" stroke={INK(14)} strokeWidth="0.8" />
       <motion.g initial={false} animate={{ x }} transition={SPR}>
-        <g transform="translate(0 56)">
+        <g transform="translate(0 51.5) scale(1.15)">
           <motion.g animate={{ y: [0, -0.9, 0] }} transition={loop(1.7)}>
-            <line ref={legB} x1={HIP[0]} y1={HIP[1]} x2="-26" y2={HIP[1]} stroke="var(--ink)" strokeOpacity="0.5" strokeWidth="3" strokeLinecap="round" />
-            <polyline ref={armB} fill="none" stroke="var(--ink)" strokeOpacity="0.55" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-            <line x1={HIP[0]} y1={HIP[1]} x2={SH[0]} y2={SH[1]} stroke="var(--ink)" strokeWidth="5.4" strokeLinecap="round" />
-            <line ref={legA} x1={HIP[0]} y1={HIP[1]} x2="-26" y2={HIP[1]} stroke="var(--ink)" strokeWidth="3.2" strokeLinecap="round" />
-            <circle cx="5.6" cy="-0.6" r="4.4" fill="var(--ink)" />
-            <path d="M1.2 -1.2 A4.4 4.4 0 0 1 9 -3 L7.4 -0.4 Z" fill={color} />
+            <polyline ref={legB} fill="none" stroke={FAR} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+            <polyline ref={armB} fill="none" stroke={FAR} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+            <line x1={HIP[0]} y1={HIP[1]} x2={SH[0]} y2={SH[1]} stroke="var(--ink)" strokeWidth="5.6" strokeLinecap="round" />
+            <polyline ref={legA} fill="none" stroke="var(--ink)" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx="6" cy="-0.4" r="4.5" fill="var(--ink)" />
+            <path d="M1.4 -1 A4.5 4.5 0 0 1 9.4 -3 L7.6 -0.2 Z" fill={color} />
             <polyline ref={arm} fill="none" stroke="var(--ink)" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
           </motion.g>
         </g>

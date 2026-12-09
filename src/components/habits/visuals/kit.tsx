@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, type ReactNode } from "react";
+import { useId, useRef, type ReactNode } from "react";
 import { motion, useAnimationFrame } from "motion/react";
 import type { Burst } from "./types";
 
@@ -90,84 +90,75 @@ export function ik2(ax: number, ay: number, bx: number, by: number, l1: number, 
   return [mx + bend * (-dy / Math.hypot(dx, dy)) * h, my + bend * (dx / Math.hypot(dx, dy)) * h];
 }
 
-const LIMB = { stroke: "var(--ink)", strokeLinecap: "round" as const, strokeLinejoin: "round" as const, fill: "none" };
+/** Cor sólida mais clara para o membro de trás (sem transparência: evita manchas onde se sobrepõe). */
+export const FAR = "color-mix(in srgb, var(--ink) 52%, var(--bg))";
+const LIMB = { strokeLinecap: "round" as const, strokeLinejoin: "round" as const, fill: "none" };
+type P = [number, number];
 
-type Keys = { rot: number[]; times?: number[] };
-const Seg = ({ len, w = 3.4, keys, T, delay = 0, c = "var(--ink)", children }: { len: number; w?: number; keys: Keys; T: number; delay?: number; c?: string; children?: ReactNode }) => (
-  <motion.g
-    style={{ transformOrigin: "0px 0px" }}
-    animate={{ rotate: keys.rot }}
-    transition={{ duration: T, repeat: Infinity, ease: "easeInOut", times: keys.times, delay }}
-  >
-    <line x1="0" y1="0" x2="0" y2={len} {...LIMB} stroke={c} strokeWidth={w} />
-    {children && <g transform={`translate(0 ${len})`}>{children}</g>}
-  </motion.g>
-);
+const GROUND = 15.6; // do quadril ao chão
+const SHO: P = [0.6, -12.4]; // ombro (relativo ao quadril)
 
-const BACK = [0, 0.25, 0.5, 0.75, 1];
-// ângulos em graus: negativo = para frente (figura olha para a direita)
-const GAIT = {
-  run: {
-    thighA: [-38, 4, 32, 4, -38],
-    thighB: [32, 4, -38, 4, 32],
-    shankA: [22, 16, 28, 105, 22],
-    shankB: [28, 105, 22, 16, 28],
-    armA: [30, 4, -38, 4, 30],
-    armB: [-38, 4, 30, 4, -38],
-    fore: [-85, -70, -95, -70, -85],
-    lean: 7,
-    bob: 1.6,
-  },
-  walk: {
-    thighA: [-22, 0, 22, 0, -22],
-    thighB: [22, 0, -22, 0, 22],
-    shankA: [4, 8, 22, 55, 4],
-    shankB: [22, 55, 4, 8, 22],
-    armA: [20, 0, -20, 0, 20],
-    armB: [-20, 0, 20, 0, -20],
-    fore: [-22, -14, -26, -14, -22],
-    lean: 2,
-    bob: 0.9,
-  },
-} as const;
+/** Pose da caminhada/corrida em função da fase `p` (radianos). Cada perna: quadril → joelho → tornozelo → ponta do pé. */
+function pose(mode: "run" | "walk", p: number) {
+  const run = mode === "run";
+  const A = run ? 9.5 : 6.2; // meia-passada
+  const L = run ? 9.5 : 4.2; // altura do passo
+  const gy = run ? GROUND + 1 : GROUND;
+  const leg = (ph: number): P[] => {
+    const s = Math.sin(ph), c = Math.cos(ph);
+    const fx = -A * c + (run ? 1.5 : 0.5);
+    const fy = gy - L * Math.max(0, s) ** (run ? 1.3 : 1.6);
+    const k = ik2(0, 0, fx, fy, 8.6, 8.6, -1);
+    return [[0, 0], k, [fx, fy], [fx + 3.8, fy + (run && s > 0.2 ? -0.6 : 0)]];
+  };
+  const arm = (ph: number): P[] => {
+    const sw = (run ? 0.95 : 0.5) * Math.cos(ph); // + = para frente
+    const bend = run ? 1.35 : 0.3 + 0.25 * Math.max(0, sw);
+    const e: P = [SHO[0] + 7 * Math.sin(sw), SHO[1] + 7 * Math.cos(sw)];
+    const fa = sw + bend;
+    return [SHO, e, [e[0] + 6.4 * Math.sin(fa), e[1] + 6.4 * Math.cos(fa)]];
+  };
+  return {
+    near: leg(p), far: leg(p + Math.PI),
+    armNear: arm(p + Math.PI), armFar: arm(p),
+    bob: -(run ? 1.5 : 0.8) * Math.abs(Math.sin(p)),
+  };
+}
+
+const poly = (a: P[]) => pts(...a);
 
 /**
- * Pessoa de perfil, articulada (coxa, canela, braço, antebraço), olhando para a direita.
- * A origem é o quadril; o chão fica 17 unidades abaixo. `pack` desenha uma mochila na cor dada.
+ * Pessoa de perfil, olhando para a direita, animada por cinemática inversa (um traço contínuo por membro).
+ * A origem é o quadril; o chão fica 15.6 unidades abaixo. `pack` desenha uma mochila na cor dada.
  */
 export function Person({ mode, T, pack, shirt = "var(--ink)" }: { mode: "run" | "walk"; T: number; pack?: string; shirt?: string }) {
-  const g = GAIT[mode];
-  const t = BACK;
-  const leg = (thigh: readonly number[], shank: readonly number[], opacity: number) => (
-    <g opacity={opacity}>
-      <Seg len={8.6} w={3.8} keys={{ rot: [...thigh], times: t }} T={T}>
-        <Seg len={8.6} w={3.4} keys={{ rot: [...shank], times: t }} T={T}>
-          <line x1="0" y1="0" x2="3.6" y2="0.2" {...LIMB} strokeWidth="3" />
-        </Seg>
-      </Seg>
-    </g>
-  );
-  const sh = { x: g.lean * 0.18, y: -13 };
-  const arm = (up: readonly number[], opacity: number) => (
-    <g transform={`translate(${sh.x} ${sh.y})`} opacity={opacity}>
-      <Seg len={7.4} w={3.4} c={shirt} keys={{ rot: [...up], times: t }} T={T}>
-        <Seg len={6.8} w={2.8} keys={{ rot: [...g.fore], times: t }} T={T} />
-      </Seg>
-    </g>
-  );
+  const body = useRef<SVGGElement>(null);
+  const ref = { ln: useRef<SVGPolylineElement>(null), lf: useRef<SVGPolylineElement>(null), an: useRef<SVGPolylineElement>(null), af: useRef<SVGPolylineElement>(null) };
+  const init = pose(mode, 0);
+  useTick((t) => {
+    const q = pose(mode, (t / T) * Math.PI * 2);
+    ref.ln.current?.setAttribute("points", poly(q.near));
+    ref.lf.current?.setAttribute("points", poly(q.far));
+    ref.an.current?.setAttribute("points", poly(q.armNear));
+    ref.af.current?.setAttribute("points", poly(q.armFar));
+    body.current?.setAttribute("transform", `translate(0 ${q.bob.toFixed(2)})`);
+  });
+  const lean = mode === "run" ? 2.2 : 0.8;
+  const sx = SHO[0] + lean, sy = SHO[1];
   return (
-    <motion.g animate={{ y: [0, -g.bob, 0, -g.bob, 0] }} transition={{ duration: T, repeat: Infinity, ease: "easeInOut", times: t }}>
-      {leg(g.thighB, g.shankB, 0.5)}
-      {arm(g.armB, 0.5)}
-      {pack && <rect x={-5.2} y={-12.2} width="5.6" height="9.6" rx="2.6" fill={pack} transform={`rotate(${g.lean * 0.5})`} />}
-      <line x1="0" y1="0" x2={sh.x} y2={sh.y} {...LIMB} stroke={shirt} strokeWidth="5.4" />
-      <line x1="0" y1="0" x2="0" y2="-3" {...LIMB} strokeWidth="5.6" />
-      <line x1={sh.x} y1={sh.y} x2={sh.x + 0.8} y2={sh.y - 3} {...LIMB} strokeWidth="3.2" />
-      <circle cx={sh.x + 1.6} cy={sh.y - 7.4} r="4.3" fill="var(--ink)" />
-      <path d={`M${sh.x + 3.2} ${sh.y - 8.4} q1.8 0.5 2.2 2`} stroke="var(--bg)" strokeWidth="0.9" fill="none" strokeLinecap="round" opacity="0.55" />
-      {leg(g.thighA, g.shankA, 1)}
-      {arm(g.armA, 1)}
-    </motion.g>
+    <g ref={body}>
+      <polyline ref={ref.lf} points={poly(init.far)} {...LIMB} stroke={FAR} strokeWidth="3.4" />
+      <g transform={`translate(${lean} 0)`}>
+        <polyline ref={ref.af} points={poly(init.armFar)} {...LIMB} stroke={FAR} strokeWidth="3" />
+      </g>
+      {pack && <rect x={-5.4} y={-12.6} width="5.8" height="9.8" rx="2.8" fill={pack} />}
+      <line x1="0" y1="0" x2={sx} y2={sy} {...LIMB} stroke={shirt} strokeWidth="6" />
+      <circle cx={sx + 1.4} cy={sy - 6.6} r="4.2" fill="var(--ink)" />
+      <polyline ref={ref.ln} points={poly(init.near)} {...LIMB} stroke="var(--ink)" strokeWidth="3.6" />
+      <g transform={`translate(${lean} 0)`}>
+        <polyline ref={ref.an} points={poly(init.armNear)} {...LIMB} stroke="var(--ink)" strokeWidth="3.2" />
+      </g>
+    </g>
   );
 }
 

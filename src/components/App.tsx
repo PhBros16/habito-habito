@@ -5,7 +5,7 @@ import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { HabitsProvider, useHabits } from "@/lib/store";
 import { dateKey, greetingOf, lastDays, longDate, momentOf, parseKey, relativeLabel } from "@/lib/dates";
 import { phraseFor, randomPhrase, type PhraseMoment } from "@/lib/phrases";
-import { SLOTS, levelOf, type Habit, type Slot } from "@/lib/types";
+import { SLOTS, levelOf, type Habit } from "@/lib/types";
 import { useFeedback } from "@/lib/useFeedback";
 import { HabitCard } from "./habits/HabitCard";
 import { WeekStrip } from "./WeekStrip";

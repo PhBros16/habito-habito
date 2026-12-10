@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useHabits } from "@/lib/store";
 import { dateKey } from "@/lib/dates";
@@ -12,7 +13,8 @@ const DAY = 86_400_000;
  */
 export function BackupCard({ ready, onOpenSettings }: { ready: boolean; onOpenSettings: () => void }) {
   const { settings, updateSettings } = useHabits();
-  const stale = !settings.lastBackup || Date.now() - new Date(settings.lastBackup).getTime() > 30 * DAY;
+  const [now] = useState(() => Date.now());
+  const stale = !settings.lastBackup || now - new Date(settings.lastBackup).getTime() > 30 * DAY;
   const snoozed = !!settings.backupSnoozeUntil && settings.backupSnoozeUntil > dateKey();
   const show = ready && stale && !snoozed;
 

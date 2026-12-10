@@ -41,8 +41,10 @@ export function Bike({ habit, value, frac, bursts, onBurstDone }: VisualProps) {
     const kb = ik2(H[0], H[1], pb[0], pb[1], 8.6, 8.6, -1);
     legA.current?.setAttribute("points", pts(H, ka, [pa[0] + 1.6, pa[1] + 0.6]));
     legB.current?.setAttribute("points", pts(H, kb, [pb[0] + 1.6, pb[1] + 0.6]));
-    crank.current?.setAttribute("x1", String(pa[0])), crank.current?.setAttribute("y1", String(pa[1]));
-    crank.current?.setAttribute("x2", String(pb[0])), crank.current?.setAttribute("y2", String(pb[1]));
+    crank.current?.setAttribute("x1", String(pa[0]));
+    crank.current?.setAttribute("y1", String(pa[1]));
+    crank.current?.setAttribute("x2", String(pb[0]));
+    crank.current?.setAttribute("y2", String(pb[1]));
     const e = ik2(S[0], S[1], HAND[0], HAND[1], 7.2, 7.2, 1);
     armEl.current?.setAttribute("points", pts(S, e, HAND));
   });

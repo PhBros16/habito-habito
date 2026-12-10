@@ -2,7 +2,7 @@
 
 import { motion } from "motion/react";
 import { accentColor } from "../shared";
-import { INK, Rise, Scene, SPR, clamp01, loop } from "./kit";
+import { Rise, Scene, clamp01, loop } from "./kit";
 import type { VisualProps } from "./types";
 import { useId } from "react";
 

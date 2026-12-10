@@ -2,7 +2,7 @@
 
 import { motion } from "motion/react";
 import { accentColor } from "../shared";
-import { INK, Rise, Scene, SPR, clamp01, loop } from "./kit";
+import { INK, Rise, Scene, clamp01, loop } from "./kit";
 import type { VisualProps } from "./types";
 
 const TOES: [number, number, number][] = [[28, 44, -24], [40, 32, -8], [56, 32, 8], [68, 44, 24]];

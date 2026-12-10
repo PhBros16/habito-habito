@@ -2,11 +2,11 @@
 
 import { motion } from "motion/react";
 import { accentColor } from "../shared";
-import { INK, Rise, Scene, SPR, clamp01, loop } from "./kit";
+import { Rise, Scene, SPR, clamp01, loop } from "./kit";
 import type { VisualProps } from "./types";
 
 /** Sol que nasce atrás das colinas: sobe, abre raios e dissolve nuvens conforme a meta. */
-export function Sun({ habit, value, frac, bursts, onBurstDone }: VisualProps) {
+export function Sun({ habit, frac, bursts, onBurstDone }: VisualProps) {
   const color = accentColor(habit.accent);
   const f = clamp01(frac);
   const y = 74 - f * 38;

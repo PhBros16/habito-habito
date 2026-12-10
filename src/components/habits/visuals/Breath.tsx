@@ -2,7 +2,7 @@
 
 import { motion } from "motion/react";
 import { accentColor } from "../shared";
-import { INK, Rise, Scene, clamp01, loop } from "./kit";
+import { Rise, Scene, clamp01, loop } from "./kit";
 import type { VisualProps } from "./types";
 
 /** Orbe que inspira e expira em ritmo calmo; cada avanço acende um anel ao redor. */

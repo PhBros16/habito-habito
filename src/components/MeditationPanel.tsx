@@ -135,7 +135,6 @@ export function MeditationPanel() {
     () => () => {
       if (saved.current) restore(1);
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     []
   );
 

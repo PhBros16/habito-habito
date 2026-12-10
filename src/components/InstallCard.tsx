@@ -17,6 +17,8 @@ export function InstallCard({ ready }: { ready: boolean }) {
       window.matchMedia("(display-mode: standalone)").matches || (navigator as unknown as { standalone?: boolean }).standalone === true;
     if (standalone) return;
     const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    // só no cliente (matchMedia/userAgent): precisa rodar depois da hidratação
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMode(ios ? "ios" : "other");
     const onPrompt = (e: Event) => {
       e.preventDefault();

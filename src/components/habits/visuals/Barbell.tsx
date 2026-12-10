@@ -56,12 +56,13 @@ export function Barbell({ habit, value, frac, bursts, onBurstDone }: VisualProps
   return (
     <Scene color={color}>
       <ellipse cx="48" cy={FLOOR + 1.5} rx="26" ry="2.6" fill="var(--ink)" opacity="0.14" />
-      <polyline ref={legL} fill="none" stroke="var(--ink)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-      <polyline ref={legR} fill="none" stroke="var(--ink)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-      <line x1={HIP[0]} y1={HIP[1]} x2={SHO[0]} y2={SHO[1]} stroke={color} strokeWidth="9" strokeLinecap="round" />
-      <circle cx="48" cy="34" r="5.2" fill="var(--ink)" />
-      <polyline ref={armL} fill="none" stroke={color} strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
-      <polyline ref={armR} fill="none" stroke={color} strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
+      <polyline ref={legL} fill="none" stroke="var(--ink)" strokeWidth="4.8" strokeLinecap="round" strokeLinejoin="round" />
+      <polyline ref={legR} fill="none" stroke="var(--ink)" strokeWidth="4.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M40.6 44.5 Q48 40.4 55.4 44.5 L53.4 60 Q48 62.6 42.6 60 Z" fill={color} stroke={color} strokeWidth="3" strokeLinejoin="round" />
+      <line x1="48" y1="42" x2="48" y2="37.5" stroke="var(--ink)" strokeWidth="3.4" strokeLinecap="round" />
+      <circle cx="48" cy="33.4" r="5" fill="var(--ink)" />
+      <polyline ref={armL} fill="none" stroke={color} strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" />
+      <polyline ref={armR} fill="none" stroke={color} strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" />
       <g ref={bar}>
         <line x1="12" y1="0" x2="84" y2="0" stroke="var(--ink)" strokeWidth="2.4" strokeLinecap="round" opacity="0.85" />
         <rect x="30.4" y="-3" width="1.6" height="6" rx="0.8" fill="var(--ink)" />

@@ -963,7 +963,7 @@ function Main() {
       <AmbientSheet open={ambientOpen} onClose={() => setAmbientOpen(false)} />
       <WeekReviewSheet open={reviewOpen} onClose={() => setReviewOpen(false)} weekStart={reviewStart} />
 
-      <footer className="mt-10 text-center text-xs text-muted/70">
+      <footer className="mt-10 text-center text-xs text-muted">
         {APP_NAME} · seus dados ficam só neste aparelho
       </footer>
     </main>

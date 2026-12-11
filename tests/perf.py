@@ -34,5 +34,6 @@ with sync_playwright() as p:
     measure("abrir Som",lambda: pg.get_by_role("button",name="Som ambiente").click())
     measure("fechar",lambda: pg.get_by_role("button",name="Fechar").last.click())
     measure("aba Aprender",lambda: pg.get_by_role("button",name="Aprender").click())
+    measure("aba Semana",lambda: pg.get_by_role("button",name="Semana",exact=True).click())
     measure("aba Hoje",lambda: pg.get_by_role("button",name="Hoje").click())
     b.close(); print(errs)

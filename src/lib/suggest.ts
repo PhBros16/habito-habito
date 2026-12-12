@@ -8,6 +8,7 @@ const norm = (s: string) =>
 
 /** Palavras-chave (sem acento) -> visual. A ordem importa: o primeiro grupo que casar vence. */
 const NUMERIC: [RegExp, VisualKey][] = [
+  [/skate|patins|patinar|manobra|longboard|\bpista de skate/, "skate"],
   [/natacao|nadar|piscina|hidroginastica|\bnado\b/, "swimmer"],
   [/pedal|bike|bicicleta|ciclismo|spinning/, "bike"],
   [/corrida|correr|\bcorro|trote|maratona|\b5k\b|\b10k\b/, "runner"],
@@ -27,6 +28,7 @@ const NUMERIC: [RegExp, VisualKey][] = [
   [/violao|guitarra|piano|musica|cantar|canto|instrumento|bateria|ukulele|flauta|ensaio|teclado/, "music"],
   [/desenh|pintar|pintura|arte|aquarela|ilustra|croqui|sketch|design|criativ/, "palette"],
   [/estud|curso|faculdade|prova|concurso|tcc|aula|aprender|materia|revisar|vestibular|enem|mestrado/, "notebook"],
+  [/arvore|crescer|paciencia|raiz|raizes|reflorest|crescimento|evoluir aos poucos/, "tree"],
   [/sol\b|vitamina d|ar livre|natureza|ao ar|banho de sol|quintal/, "sun"],
   [/lanc|startup|negocio|empreend|meta ousada|sonho|foguete|side project|projeto pessoal/, "rocket"],
   [/ler|leitura|livro|podcast|artigo/, "book"],

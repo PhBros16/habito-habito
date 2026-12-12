@@ -21,6 +21,8 @@ export function Swimmer({ habit, value, frac, bursts, onBurstDone }: VisualProps
   const armB = useRef<SVGPolylineElement>(null);
   const legA = useRef<SVGPolylineElement>(null);
   const legB = useRef<SVGPolylineElement>(null);
+  const head = useRef<SVGGElement>(null);
+  const foam = useRef<SVGGElement>(null);
   useTick((t) => {
     const R = 13;
     const set = (el: SVGPolylineElement | null, u: number, op: number) => {
@@ -38,6 +40,18 @@ export function Swimmer({ habit, value, frac, bursts, onBurstDone }: VisualProps
       el?.setAttribute("points", pts(HIP, [HIP[0] - 8, HIP[1] + 1.2 * k], [HIP[0] - 16, HIP[1] + 2.6 * k]));
     leg(legA.current, k);
     leg(legB.current, -k);
+    // respira uma vez por braçada: a cabeça gira para cima enquanto o braço de trás está fora da água
+    const u = t * w;
+    const br = Math.max(0, Math.sin(u + 0.9)) ** 2;
+    head.current?.setAttribute("transform", `translate(${(7 - 0.6 * br).toFixed(2)} ${(-0.4 - 1.1 * br).toFixed(2)}) rotate(${(-28 * br).toFixed(1)})`);
+    const f = foam.current;
+    if (f) for (let i = 0; i < f.children.length; i++) {
+      const ph = (t * w * 1.6 + i * 2.1) % (Math.PI * 2);
+      const c = f.children[i];
+      c.setAttribute("cx", (HIP[0] - 15 - 3 * Math.sin(ph / 2) - i * 2).toFixed(2));
+      c.setAttribute("cy", (HIP[1] - 1.6 - 2.6 * Math.sin(ph / 2)).toFixed(2));
+      c.setAttribute("opacity", (0.65 * Math.sin(ph / 2)).toFixed(2));
+    }
   });
   return (
     <Scene color={color}>
@@ -54,8 +68,14 @@ export function Swimmer({ habit, value, frac, bursts, onBurstDone }: VisualProps
             <line x1={HIP[0]} y1={HIP[1]} x2={SH[0] + 1} y2={SH[1]} stroke="var(--ink)" strokeWidth="6.6" strokeLinecap="round" />
             <line x1={SH[0] + 1} y1={SH[1]} x2="4" y2="-0.4" stroke="var(--ink)" strokeWidth="3.2" strokeLinecap="round" />
             <polyline ref={legA} fill="none" stroke="var(--ink)" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
-            <circle cx="7" cy="-0.4" r="4.2" fill="var(--ink)" />
-            <path d="M2.8 -1 A4.2 4.2 0 0 1 10.2 -3 L8.2 -0.2 Z" fill={color} />
+            <g ref={head} transform="translate(7 -0.4)">
+              <circle r="4.2" fill="var(--ink)" />
+              <path d="M-4.2 -0.4 A4.2 4.2 0 0 1 4 -1.6 L1.6 0.2 Z" fill={color} />
+              <circle cx="2.2" cy="0.3" r="1.1" fill="var(--bg)" />
+            </g>
+            <g ref={foam} fill="var(--bg)">
+              <circle r="1.5" /><circle r="1.1" /><circle r="0.8" />
+            </g>
             <polyline ref={arm} fill="none" stroke="var(--ink)" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
           </motion.g>
         </g>

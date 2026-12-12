@@ -175,3 +175,24 @@ export function subjectStats(p: Planner, anchor: string): SubjectStat[] {
     }))
     .sort((a, b) => b.cells.length - a.cells.length || a.title.localeCompare(b.title));
 }
+
+/** Janela (em minutos) em que um item com horário continua "da hora" depois de começar. */
+export const DUE_WINDOW = 60;
+
+const toMin = (t: string) => {
+  const [h, m] = t.split(":").map(Number);
+  return h * 60 + m;
+};
+
+/**
+ * O item que está na hora agora: tem horário, já começou há menos de DUE_WINDOW minutos, não foi feito
+ * hoje e não foi dispensado. Se houver mais de um, o que começou por último.
+ */
+export function dueNow(p: Planner, date: string, nowMin: number, dismissed: ReadonlySet<string> = new Set()): PlanItem | null {
+  const due = itemsOn(p, dowOf(date)).filter((i) => {
+    if (!i.time || isDone(p, i.id, date) || dismissed.has(i.id)) return false;
+    const d = nowMin - toMin(i.time);
+    return d >= 0 && d < DUE_WINDOW;
+  });
+  return due.length ? due[due.length - 1] : null;
+}

@@ -66,14 +66,16 @@ export function BottomNav({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => v
         {TABS.map(({ id, label, Icon }) => {
           const active = tab === id;
           return (
-            <button
+            <motion.button
               key={id}
+              layout
+              transition={{ type: "spring", stiffness: 420, damping: 34 }}
               type="button"
               aria-label={label}
               aria-current={active ? "page" : undefined}
               onClick={() => onChange(id)}
-              className="relative flex flex-1 items-center justify-center gap-2 rounded-full py-2.5 text-[13px] font-medium"
-              style={{ color: active ? "var(--bg)" : "var(--muted)" }}
+              className="relative flex min-w-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-1 py-2.5 text-[13px] font-medium"
+              style={{ color: active ? "var(--bg)" : "var(--muted)", flex: active ? "2.6 1 0%" : "1 1 0%", minHeight: 44 }}
             >
               {active && (
                 <motion.span
@@ -83,11 +85,11 @@ export function BottomNav({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => v
                   transition={{ type: "spring", stiffness: 420, damping: 34 }}
                 />
               )}
-              <span className="relative flex items-center gap-2">
+              <span className="relative flex items-center gap-2 px-2">
                 <Icon />
                 {active && <span>{label}</span>}
               </span>
-            </button>
+            </motion.button>
           );
         })}
       </div>

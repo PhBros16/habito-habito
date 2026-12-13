@@ -56,16 +56,19 @@ interface Props {
   onSave?: (id: string, patch: Partial<Habit>) => void;
   /** chave de um modelo para abrir direto no formulário ajustável (vem dos guias) */
   startWith?: string | null;
+  /** dias de desafio já marcados (vindo de um guia do Aprender) */
+  startChallenge?: number;
 }
 
-export function AddHabitSheet({ open, onClose, onAdd, editing, onSave, startWith }: Props) {
+export function AddHabitSheet({ open, onClose, onAdd, editing, onSave, startWith, startChallenge }: Props) {
   // null = lista de modelos; objeto = formulário (preenchido pelo modelo ou em branco)
   const [draft, setDraft] = useState<HabitTemplate | "blank" | null>(null);
   const close = () => {
     onClose();
     setTimeout(() => setDraft(null), 300);
   };
-  const startTpl = startWith ? (TEMPLATES.find((t) => t.key === startWith)?.habit ?? null) : null;
+  const tplHabit = startWith ? (TEMPLATES.find((t) => t.key === startWith)?.habit ?? null) : null;
+  const startTpl = tplHabit && startChallenge ? { ...tplHabit, challenge: { days: startChallenge, start: dateKey() } } : tplHabit;
   const form = editing ?? draft ?? startTpl;
 
   return (

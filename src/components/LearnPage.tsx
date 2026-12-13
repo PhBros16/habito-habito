@@ -1,12 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Sheet } from "./Sheet";
 import { useHabits } from "@/lib/store";
 import { GUIDES } from "@/lib/guides-data";
 import { EVIDENCE_LABEL, GUIDE_CATEGORIES, type Evidence, type Guide, type GuideCategory } from "@/lib/guides";
 import { TEMPLATES } from "@/lib/templates";
+import { trailProgress } from "@/lib/trail";
+import { guideScript, narrationMinutes, narrationSupported, useNarration } from "@/lib/narrate";
 import { DAY_NAMES, WEEK_ORDER, addToDay, emptyPlanner } from "@/lib/planner";
 import { GuideArt } from "./GuideArt";
 
@@ -45,7 +47,8 @@ export function LearnPage({ onTry, onPlanned, onOpenAbout }: { onTry: (templateK
   }, [query, cat]);
 
   const guide = GUIDES.find((g) => g.id === openId) ?? null;
-  const next = GUIDES.find((g) => !read.includes(g.id));
+  const trail = useMemo(() => trailProgress(read), [read]);
+  const next = trail.next ?? GUIDES.find((g) => !read.includes(g.id));
 
   const toggleRead = (id: string) =>
     updateSettings({ guidesRead: read.includes(id) ? read.filter((x) => x !== id) : [...read, id] });
@@ -90,6 +93,8 @@ export function LearnPage({ onTry, onPlanned, onOpenAbout }: { onTry: (templateK
           <span className="text-[14px] leading-snug text-muted">{next.subtitle}</span>
         </button>
       )}
+
+      {cat === "all" && !query && <TrailCard trail={trail} read={read} onOpen={setOpenId} />}
 
       <input
         type="search"
@@ -216,6 +221,8 @@ function GuideSheet({
             <h2 className="font-display text-[1.65rem] leading-tight">{g.title}</h2>
             <EvidenceBadge evidence={g.evidence} withHint />
           </header>
+
+          <Listen guide={g} />
 
           <p
             className="font-display rounded-3xl p-4 text-[1.15rem] leading-snug"
@@ -390,6 +397,136 @@ function PracticePanel({ tplKey, onTry, onPlanned }: { tplKey: string; onTry: (k
           </div>
         )}
       </div>
+    </section>
+  );
+}
+
+/** A trilha ideal em etapas: a etapa atual abre sozinha, as outras se abrem com um toque. */
+function TrailCard({ trail, read, onOpen }: { trail: ReturnType<typeof trailProgress>; read: readonly string[]; onOpen: (id: string) => void }) {
+  const [openStage, setOpenStage] = useState<number | null>(null);
+  const shown = openStage ?? (trail.current >= 0 ? trail.current : null);
+  const total = trail.stages.reduce((n, s) => n + s.guides.length, 0);
+  return (
+    <section aria-label="Sua trilha" className="card flex flex-col gap-3 p-4" style={{ borderRadius: 24 }}>
+      <div>
+        <p className="text-[12px] uppercase tracking-wide text-muted">Sua trilha</p>
+        <h2 className="font-display text-xl leading-snug">{trail.current >= 0 ? "Do corpo à visão de longo prazo" : "Trilha completa"}</h2>
+        <p className="text-[13px] text-muted">
+          {read.length} de {total} guias lidos · uma ordem pensada para um apoiar o outro
+        </p>
+      </div>
+      <ol className="flex flex-col gap-1.5">
+        {trail.stages.map((s, i) => {
+          const open = shown === i;
+          const isCurrent = i === trail.current;
+          return (
+            <li key={s.stage.id} className="rounded-2xl border border-line">
+              <button
+                type="button"
+                aria-expanded={open}
+                onClick={() => setOpenStage(open ? -1 : i)}
+                className="flex min-h-11 w-full items-center gap-3 px-3 py-2 text-left"
+              >
+                <span
+                  aria-hidden
+                  className="grid h-6 w-6 shrink-0 place-items-center rounded-full border text-[12px]"
+                  style={{
+                    borderColor: s.complete || isCurrent ? "var(--sage)" : "var(--line)",
+                    background: s.complete ? "var(--sage)" : "transparent",
+                    color: s.complete ? "var(--bg)" : "var(--muted)",
+                  }}
+                >
+                  {s.complete ? "✓" : i + 1}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[14px]">{s.stage.title.replace(/^\d+ · /, "")}</span>
+                  <span className="block text-[12px] text-muted">
+                    {s.done} de {s.guides.length}
+                    {isCurrent ? " · você está aqui" : ""}
+                  </span>
+                </span>
+                <motion.span aria-hidden animate={{ rotate: open ? 90 : 0 }} className="text-muted">
+                  ›
+                </motion.span>
+              </button>
+              <AnimatePresence initial={false}>
+                {open && (
+                  <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.25 }} className="overflow-hidden">
+                    <p className="px-3 pb-2 text-[13px] leading-snug text-muted">{s.stage.why}</p>
+                    <ul className="flex flex-col pb-1.5">
+                      {s.guides.map((g) => {
+                        const done = read.includes(g.id);
+                        return (
+                          <li key={g.id}>
+                            <button type="button" onClick={() => onOpen(g.id)} className="flex min-h-11 w-full items-center gap-3 px-3 text-left text-[14px]">
+                              <span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ background: done ? "var(--sage)" : "var(--line)" }} />
+                              <span className="min-w-0 flex-1 truncate" style={{ color: done ? "var(--muted)" : "var(--ink)" }}>
+                                {g.title}
+                              </span>
+                              <span className="text-[12px] text-muted">{g.minutes} min</span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
+/** Ouvir o guia: voz do aparelho, com play/pausa, velocidade e progresso. Some se o aparelho não tiver voz. */
+function Listen({ guide }: { guide: Guide }) {
+  const chunks = useMemo(() => guideScript(guide), [guide]);
+  const n = useNarration(chunks, guide.id);
+  const ok = useSyncExternalStore(
+    () => () => {},
+    narrationSupported,
+    () => false,
+  );
+  if (!ok) return null;
+  const active = n.status !== "idle";
+  return (
+    <section aria-label="Ouvir o guia" className="flex flex-col gap-2 rounded-3xl border border-line p-3">
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={n.status === "playing" ? n.pause : n.play}
+          aria-label={n.status === "playing" ? "Pausar narração" : n.status === "paused" ? "Continuar narração" : "Ouvir o guia"}
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full"
+          style={{ background: "var(--ink)", color: "var(--bg)" }}
+        >
+          {n.status === "playing" ? (
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden><rect x="3" y="2" width="3.4" height="12" rx="1" fill="currentColor" /><rect x="9.6" y="2" width="3.4" height="12" rx="1" fill="currentColor" /></svg>
+          ) : (
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden><path d="M4 2.5v11l9-5.5z" fill="currentColor" /></svg>
+          )}
+        </button>
+        <div className="min-w-0 flex-1">
+          <p className="text-[14px] leading-tight">{n.status === "playing" ? "Ouvindo…" : n.status === "paused" ? "Em pausa" : "Ouvir este guia"}</p>
+          <p className="text-[12px] text-muted">
+            {active ? `Trecho ${n.index + 1} de ${n.total}` : `Narração · cerca de ${narrationMinutes(chunks, n.rate)} min`}
+          </p>
+        </div>
+        <button type="button" onClick={n.cycleRate} aria-label={`Velocidade ${n.rate}x. Trocar`} className="min-h-11 min-w-11 rounded-full border border-line px-3 text-[13px] tabular-nums">
+          {String(n.rate).replace(".", ",")}x
+        </button>
+        {active && (
+          <button type="button" onClick={n.stop} aria-label="Parar narração" className="grid h-11 w-11 place-items-center rounded-full border border-line text-muted">
+            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden><rect width="12" height="12" rx="2.5" fill="currentColor" /></svg>
+          </button>
+        )}
+      </div>
+      {active && (
+        <span className="block h-1 overflow-hidden rounded-full bg-surface-2" aria-hidden>
+          <motion.span className="block h-full rounded-full" style={{ background: "var(--sage)" }} animate={{ width: `${((n.index + 1) / n.total) * 100}%` }} transition={{ duration: 0.3 }} />
+        </span>
+      )}
     </section>
   );
 }

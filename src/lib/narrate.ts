@@ -26,6 +26,10 @@ const stop = (t: string) => (/[.!?]$/.test(t.trim()) ? t.trim() : t.trim() + "."
 export function guideScript(g: Guide): string[] {
   const parts: string[] = [`${stop(g.title)} ${stop(g.tldr)}`, "O que a ciência mostra."];
   for (const p of g.science) parts.push(typeof p === "string" ? p : `${stop(p.heading)} ${p.text}`);
+  if (g.deep?.length) {
+    parts.push("Aprofundando.");
+    for (const d of g.deep) parts.push(`${stop(d.heading)} ${d.text.join(" ")}`);
+  }
   if (g.myth) parts.push(`Uma crença comum: ${stop(g.myth.claim)} O que se sabe de fato: ${g.myth.truth}`);
   parts.push("Como aplicar.");
   g.steps.forEach((s, i) => parts.push(`Passo ${i + 1}. ${stop(s.title)} ${s.text}`));

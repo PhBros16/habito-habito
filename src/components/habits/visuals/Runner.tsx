@@ -12,7 +12,7 @@ const loop = (dur: number, delay = 0) => ({ duration: dur, repeat: Infinity, eas
 export function Runner({ habit, value, frac, bursts, onBurstDone }: VisualProps) {
   const id = useId();
   const color = accentColor(habit.accent);
-  const x = 12 + frac * 56;
+  const x = 21 + frac * 47;
   const active = value > 0;
   const T = active ? 0.62 : 1.1; // passo mais calmo quando ainda não começou
   return (

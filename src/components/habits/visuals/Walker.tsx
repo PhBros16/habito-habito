@@ -17,7 +17,7 @@ export function Walker({ habit, value, frac, bursts, onBurstDone }: VisualProps)
   const color = accentColor(habit.accent);
   const active = value > 0;
   const T = active ? 0.95 : 1.6;
-  const x = 12 + clamp01(frac) * 52;
+  const x = 21 + clamp01(frac) * 45;
   return (
     <Scene color={color} bg={0.12}>
       <circle cx="74" cy="24" r="8" fill={color} opacity="0.35" />

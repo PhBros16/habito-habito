@@ -140,12 +140,16 @@ Depois de alguns dias de prática, um cartão discreto convida a instalar o app 
 
 Os dados ficam só no aparelho. Depois de 7 dias de prática o app sugere baixar um backup (e repete a cada 30 dias). Remover um hábito pede confirmação dentro do app. Teste: `tests/t15.py`.
 
+## Organizador (aba Semana)
+
+Monte a semana em texto ("segunda: javascript, inglês, faculdade, sql"), dê horário a cada afazer e marque como feito. A tela Hoje mostra o cartão "No organizador hoje" e, dentro da janela de 1 hora a partir do horário, o aviso "Na hora" com Feito e Depois (só com o app aberto). Em Ajustes, o botão do `.ics` leva os horários ao calendário do celular, que avisa mesmo com o app fechado. Testes: `tests/t19.py`, `t20.py`, `t21.py` e `t22.py` (relógio simulado).
+
 ## Acessibilidade
 
-Todos os alvos de toque têm pelo menos 44 px (exceto interruptores, de 56x32). `tests/audit.py` lista qualquer botão menor que 40 px nas telas principais.
+Todos os alvos de toque têm pelo menos 44 px (exceto interruptores, de 56x32). `tests/audit.py` lista qualquer botão menor que 40 px nas telas principais. `tests/a11y.py` roda o axe-core (WCAG 2 A/AA) nos temas claro e escuro em Semana, Hoje, Novo hábito e Aprender (`npm i axe-core` fora do repositório e `AXE=<caminho>/axe.min.js`). O texto secundário tem contraste AA e o zoom da página está liberado.
 
 ## Visuais de hábito
 
-Há mais de 24 cenas animadas (corredor, bicicleta, nadador, zen, caderno, foguete, xícara, maçã, sol, música, pintura, código, patinha…). Digitar o nome do hábito sugere a cena certa e o campo "Como ele aparece" tem busca por palavra. Para revisar todas em 0, 50 e 100%, abra `/lab` (ou `python3 -I tests/lab.py <chave>`).
+Há 34 cenas animadas (corredor, caminhante, bicicleta, nadador, skate, árvore, barra de treino, zen, caderno, foguete, xícara, maçã, sol, música, pintura, código, patinha…). As figuras humanas usam cinemática inversa: cada membro é um traço contínuo, com pescoço, tronco e membros afilados (`Person` em `visuals/kit.tsx`). Digitar o nome do hábito sugere a cena certa e o campo "Como ele aparece" tem busca por palavra. Para revisar todas em 0, 50 e 100%, abra `/lab` (ou `python3 -I tests/lab.py <chave>`).
 
 O Aprender tem uma gravura animada por guia (`GuideArt`).

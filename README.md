@@ -161,3 +161,8 @@ Todos os alvos de toque têm pelo menos 44 px (exceto interruptores, de 56x32). 
 Há 34 cenas animadas (corredor, caminhante, bicicleta, nadador, skate, árvore, barra de treino, zen, caderno, foguete, xícara, maçã, sol, música, pintura, código, patinha…). As figuras humanas usam cinemática inversa: cada membro é um traço contínuo, com pescoço, tronco e membros afilados (`Person` em `visuals/kit.tsx`). Digitar o nome do hábito sugere a cena certa e o campo "Como ele aparece" tem busca por palavra. Para revisar todas em 0, 50 e 100%, abra `/lab` (ou `python3 -I tests/lab.py <chave>`).
 
 O Aprender tem uma gravura animada por guia (`GuideArt`).
+
+
+## Aprender: trilha e áudio
+- **Trilha ideal**: 29 guias em 6 etapas (do corpo à visão de longo prazo), com progresso e “comece por aqui”.
+- **Ouvir o guia**: narração em pt-BR com a voz do aparelho (Web Speech), pausa/continua, velocidades 1x/1.15x/1.3x/0.9x. Tudo local, sem serviço externo.

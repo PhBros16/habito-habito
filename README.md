@@ -140,6 +140,10 @@ Depois de alguns dias de prática, um cartão discreto convida a instalar o app 
 
 Os dados ficam só no aparelho. Depois de 7 dias de prática o app sugere baixar um backup (e repete a cada 30 dias). Remover um hábito pede confirmação dentro do app. Teste: `tests/t15.py`.
 
+## Aprender que vira prática
+
+Cada guia termina com **Pôr em prática**: criar o hábito sugerido, criar já com um desafio de 7 dias, ou pôr o afazer na semana do Organizador (escolhendo os dias). Se você já tem o hábito, o guia avisa e só oferece o Organizador. Teste: `tests/t25.py`.
+
 ## Mini metas (desafios)
 
 Em "Mais opções" do hábito: Mini meta de 7, 14, 21, 30, 60 ou 90 dias. O cartão mostra "Desafio · 12 de 30 dias" com uma barrinha. Conta os dias em que você cumpre pelo menos o mínimo, sem exigir sequência: um dia ruim só alonga o desafio. Ao chegar na meta, aparece o cartão "Desafio concluído" com "Continuar sem prazo" (vira meta diária contínua) ou "Novo desafio" maior. Teste: `tests/t24.py`.

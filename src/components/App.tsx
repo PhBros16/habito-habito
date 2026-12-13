@@ -42,6 +42,8 @@ import { InstallCard } from "./InstallCard";
 import { RoutineSheet } from "./RoutineSheet";
 import { dueReminders, markNotified, planMarkNotified, planWasNotified, systemNotify, wasNotified } from "@/lib/reminders";
 import { dueNow, emptyPlanner } from "@/lib/planner";
+import { challengeStatus } from "@/lib/challenge";
+import { ChallengeDoneCard } from "./ChallengeDoneCard";
 import { profileLine } from "@/lib/profile";
 import { missedRun, reviewWeekStart } from "@/lib/stats";
 import { CheckIn } from "./CheckIn";
@@ -579,6 +581,11 @@ function Main() {
 
       {/* check-in de humor e energia */}
       <div className="mt-5">
+        {isToday &&
+          habits.map((h) => {
+            const st = challengeStatus(h, today, getValue);
+            return st?.complete ? <ChallengeDoneCard key={h.id} habit={h} status={st} today={today} /> : null;
+          })}
         {isToday && <PlannerToday today={today} onOpen={() => setTab("week")} />}
         <CheckIn key={selected} date={selected} isToday={isToday} onOpenDiary={() => setDiaryOpen(true)} onOpenMood={() => setMoodOpen(true)} />
       </div>
@@ -791,6 +798,7 @@ function Main() {
                   onDetails={() => setDetailId(h.id)}
                   onToggleEssential={() => updateHabit(h.id, { essential: !h.essential })}
                   offDay={!!h.days?.length && !h.days.includes(dowOf(selected))}
+                  challenge={challengeStatus(h, selected, getValue)}
                   progress={
                     isPeriodic(h)
                       ? { done: periodDone(h, selected, getValue), goal: goalOf(h), label: h.period === "week" ? "nesta semana" : "neste mês" }

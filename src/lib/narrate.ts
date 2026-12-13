@@ -52,6 +52,95 @@ export function narrationMinutes(chunks: string[], rate: number): number {
   return Math.max(1, Math.round(words / (155 * rate)));
 }
 
+/* ---------- vozes ---------- */
+const VOICE_KEY = "enso.voice";
+let ptVoices: SpeechSynthesisVoice[] = [];
+const EMPTY: SpeechSynthesisVoice[] = [];
+const good = /premium|enhanced|natural|neural|google|luciana|francisca|felipe|antonio|thalita|camila/i;
+
+function refreshVoices() {
+  if (!narrationSupported()) return;
+  const list = window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith("pt"));
+  // pt-BR primeiro, depois as que parecem melhores
+  const score = (v: SpeechSynthesisVoice) => (v.lang.toLowerCase() === "pt-br" ? 2 : 0) + (good.test(v.name) ? 1 : 0);
+  const next = [...list].sort((a, b) => score(b) - score(a));
+  if (next.length !== ptVoices.length || next.some((v, i) => v.voiceURI !== ptVoices[i]?.voiceURI)) ptVoices = next;
+}
+
+export function subscribeVoices(cb: () => void) {
+  if (!narrationSupported()) return () => {};
+  const s = window.speechSynthesis;
+  const on = () => {
+    refreshVoices();
+    cb();
+  };
+  refreshVoices();
+  s.addEventListener?.("voiceschanged", on);
+  return () => s.removeEventListener?.("voiceschanged", on);
+}
+export const getPtVoices = () => ptVoices;
+export const getNoVoices = () => EMPTY;
+
+export function savedVoice(): string {
+  try {
+    return localStorage.getItem(VOICE_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+export function saveVoice(uri: string) {
+  try {
+    localStorage.setItem(VOICE_KEY, uri);
+  } catch {
+    /* ok */
+  }
+}
+
+/* ---------- tela bloqueada / segundo plano ---------- */
+// Áudio mudo em laço: mantém a página "tocando mídia" e habilita os controles da tela de bloqueio.
+let keep: HTMLAudioElement | null = null;
+function silentWav(): string {
+  const n = 8000; // 1 s a 8 kHz
+  const b = new Uint8Array(44 + n);
+  const dv = new DataView(b.buffer);
+  const w = (o: number, t: string) => [...t].forEach((c, i) => dv.setUint8(o + i, c.charCodeAt(0)));
+  w(0, "RIFF"); dv.setUint32(4, 36 + n, true); w(8, "WAVE"); w(12, "fmt ");
+  dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+  dv.setUint32(24, 8000, true); dv.setUint32(28, 8000, true); dv.setUint16(32, 1, true); dv.setUint16(34, 8, true);
+  w(36, "data"); dv.setUint32(40, n, true); b.fill(128, 44);
+  let bin = "";
+  b.forEach((x) => (bin += String.fromCharCode(x)));
+  return "data:audio/wav;base64," + btoa(bin);
+}
+function keepAlive(on: boolean) {
+  try {
+    if (on) {
+      keep ??= Object.assign(new Audio(silentWav()), { loop: true, volume: 0.01 });
+      void keep.play().catch(() => {});
+    } else keep?.pause();
+  } catch {
+    /* ok */
+  }
+}
+function mediaSession(title: string | null, h?: { play: () => void; pause: () => void; stop: () => void }) {
+  if (typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
+  try {
+    const ms = navigator.mediaSession;
+    if (title === null || !h) {
+      ms.metadata = null;
+      ms.playbackState = "none";
+      (["play", "pause", "stop"] as const).forEach((a) => ms.setActionHandler(a, null));
+      return;
+    }
+    ms.metadata = new MediaMetadata({ title, artist: "Enso · Aprender", album: "Guias" });
+    ms.setActionHandler("play", h.play);
+    ms.setActionHandler("pause", h.pause);
+    ms.setActionHandler("stop", h.stop);
+  } catch {
+    /* ok */
+  }
+}
+
 export interface Narration {
   status: "idle" | "playing" | "paused";
   index: number;
@@ -61,13 +150,14 @@ export interface Narration {
   pause: () => void;
   stop: () => void;
   cycleRate: () => void;
+  setVoice: (uri: string) => void;
 }
 
 /**
  * Narração com a voz do aparelho. A pausa guarda o trecho atual e recomeça dele (pause() nativo é pouco confiável no Android).
  * Para sozinha quando o componente sai da tela.
  */
-export function useNarration(chunks: string[], key: string): Narration {
+export function useNarration(chunks: string[], key: string, title = "Guia"): Narration {
   const [status, setStatus] = useState<Narration["status"]>("idle");
   const [index, setIndex] = useState(0);
   const [rateIdx, setRateIdx] = useState(0);
@@ -108,7 +198,11 @@ export function useNarration(chunks: string[], key: string): Narration {
         u.lang = "pt-BR";
         u.rate = rateRef.current;
         const voices = synth.getVoices();
-        const v = voices.find((x) => x.lang.toLowerCase() === "pt-br") ?? voices.find((x) => x.lang.toLowerCase().startsWith("pt"));
+        const pick = savedVoice();
+        const v =
+          voices.find((x) => pick && x.voiceURI === pick) ??
+          getPtVoices()[0] ??
+          voices.find((x) => x.lang.toLowerCase().startsWith("pt"));
         if (v) u.voice = v;
         u.onend = () => next(i + 1);
         u.onerror = () => {
@@ -122,6 +216,20 @@ export function useNarration(chunks: string[], key: string): Narration {
     [chunks, cancel],
   );
 
+  const ctl = useRef({ play: () => {}, pause: () => {}, stop: () => {} });
+  useEffect(() => {
+    if (status === "playing") {
+      keepAlive(true);
+      mediaSession(title, ctl.current);
+      if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "playing";
+    } else {
+      keepAlive(false);
+      if (status === "paused") {
+        if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused";
+      } else mediaSession(null);
+    }
+  }, [status, title]);
+
   // trocar de guia ou sair da tela: para tudo
   useEffect(() => {
     idx.current = 0;
@@ -132,7 +240,7 @@ export function useNarration(chunks: string[], key: string): Narration {
     };
   }, [key, cancel]);
 
-  return {
+  const api = {
     status,
     index,
     rate,
@@ -154,5 +262,13 @@ export function useNarration(chunks: string[], key: string): Narration {
       rateRef.current = NARRATION_RATES[n];
       if (status === "playing") speakFrom(idx.current);
     },
+    setVoice: (uri: string) => {
+      saveVoice(uri);
+      if (status === "playing") speakFrom(idx.current);
+    },
   };
+  useEffect(() => {
+    ctl.current = { play: api.play, pause: api.pause, stop: api.stop };
+  });
+  return api;
 }

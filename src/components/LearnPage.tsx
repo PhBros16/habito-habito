@@ -8,7 +8,7 @@ import { GUIDES } from "@/lib/guides-data";
 import { EVIDENCE_LABEL, GUIDE_CATEGORIES, type Evidence, type Guide, type GuideCategory } from "@/lib/guides";
 import { TEMPLATES } from "@/lib/templates";
 import { trailProgress } from "@/lib/trail";
-import { guideScript, narrationMinutes, narrationSupported, useNarration } from "@/lib/narrate";
+import { getNoVoices, getPtVoices, guideScript, narrationMinutes, narrationSupported, savedVoice, subscribeVoices, useNarration } from "@/lib/narrate";
 import { DAY_NAMES, WEEK_ORDER, addToDay, emptyPlanner } from "@/lib/planner";
 import { GuideArt } from "./GuideArt";
 import { GuideFigure } from "./GuideFigure";
@@ -501,7 +501,10 @@ function TrailCard({ trail, read, onOpen }: { trail: ReturnType<typeof trailProg
 /** Ouvir o guia: voz do aparelho, com play/pausa, velocidade e progresso. Some se o aparelho não tiver voz. */
 function Listen({ guide }: { guide: Guide }) {
   const chunks = useMemo(() => guideScript(guide), [guide]);
-  const n = useNarration(chunks, guide.id);
+  const n = useNarration(chunks, guide.id, guide.title);
+  const voices = useSyncExternalStore(subscribeVoices, getPtVoices, getNoVoices);
+  const [picked, setPicked] = useState(() => savedVoice());
+  const current = voices.find((v) => v.voiceURI === picked)?.voiceURI ?? voices[0]?.voiceURI ?? "";
   const ok = useSyncExternalStore(
     () => () => {},
     narrationSupported,
@@ -540,6 +543,30 @@ function Listen({ guide }: { guide: Guide }) {
           </button>
         )}
       </div>
+      {active && (
+        <p aria-hidden className="font-display rounded-2xl px-3 py-2 text-[15px] leading-snug" style={{ background: "color-mix(in srgb, var(--sage) 12%, transparent)" }}>
+          {chunks[n.index]}
+        </p>
+      )}
+      {voices.length > 1 && (
+        <label className="flex items-center gap-2 text-[12px] text-muted">
+          Voz
+          <select
+            value={current}
+            onChange={(e) => {
+              setPicked(e.target.value);
+              n.setVoice(e.target.value);
+            }}
+            className="min-h-11 min-w-0 flex-1 rounded-xl border border-line bg-transparent px-2 text-[13px] text-ink"
+          >
+            {voices.map((v) => (
+              <option key={v.voiceURI} value={v.voiceURI}>
+                {v.name} ({v.lang})
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {active && (
         <span className="block h-1 overflow-hidden rounded-full bg-surface-2" aria-hidden>
           <motion.span className="block h-full rounded-full" style={{ background: "var(--sage)" }} animate={{ width: `${((n.index + 1) / n.total) * 100}%` }} transition={{ duration: 0.3 }} />

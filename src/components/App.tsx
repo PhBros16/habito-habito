@@ -51,6 +51,14 @@ import { isLowDay } from "@/lib/checkin";
 import { ChartIcon, LeafIcon, PlusIcon, SlidersIcon, WaveIcon } from "./icons";
 import { APP_NAME } from "@/lib/brand";
 
+const TAB_ORDER: Tab[] = ["today", "week", "evolution", "learn"];
+/** Troca de aba: a página sai rápido para um lado e a nova entra suave vindo do outro. */
+const PAGE = {
+  enter: (d: number) => ({ opacity: 0, x: d * 28 }),
+  center: { opacity: 1, x: 0, transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] as const } },
+  exit: (d: number) => ({ opacity: 0, x: d * -28, transition: { duration: 0.14, ease: [0.4, 0, 1, 1] as const } }),
+};
+
 export function App() {
   return (
     <MotionConfig reducedMotion="user">
@@ -133,6 +141,7 @@ function Main() {
   const [diaryOpen, setDiaryOpen] = useState(false);
   const [moodOpen, setMoodOpen] = useState(false);
   const [tab, setTab] = useState<Tab>("today");
+  const [tabDir, setTabDir] = useState(1);
   const [tryKey, setTryKey] = useState<string | null>(null);
   const [evolutionOpen, setEvolutionOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
@@ -370,6 +379,8 @@ function Main() {
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pb-32 pt-[max(1.25rem,env(safe-area-inset-top))]">
+      <AnimatePresence mode="wait" initial={false} custom={tabDir}>
+      <motion.div key={tab} custom={tabDir} variants={PAGE} initial="enter" animate="center" exit="exit" className="flex flex-1 flex-col">
       {tab === "today" && (
         <>
       {/* topo */}
@@ -787,7 +798,7 @@ function Main() {
                     )}
                   </div>
                 )}
-                {g.items.map((h) => (
+                {g.items.map((h, i) => (
                 <HabitCard
                   key={h.id}
                   habit={h}
@@ -799,6 +810,7 @@ function Main() {
                   onToggleEssential={() => updateHabit(h.id, { essential: !h.essential })}
                   offDay={!!h.days?.length && !h.days.includes(dowOf(selected))}
                   challenge={challengeStatus(h, selected, getValue)}
+                  enterDelay={Math.min(i, 5) * 0.05}
                   progress={
                     isPeriodic(h)
                       ? { done: periodDone(h, selected, getValue), goal: goalOf(h), label: h.period === "week" ? "nesta semana" : "neste mês" }
@@ -877,6 +889,8 @@ function Main() {
           onOpenAbout={() => setAboutOpen(true)}
         />
       )}
+      </motion.div>
+      </AnimatePresence>
 
       {/* aviso suave */}
       <div className="pointer-events-none fixed inset-x-0 bottom-28 z-20 flex flex-col items-center gap-2 px-6">
@@ -914,7 +928,12 @@ function Main() {
         onConfirm={() => removing && removeHabit(removing.id)}
         onClose={() => setRemoving(null)}
       />
-      <BottomNav tab={tab} onChange={(t) => { setTab(t); window.scrollTo({ top: 0 }); }} />
+      <BottomNav tab={tab} onChange={(t) => {
+        if (t === tab) return;
+        setTabDir(TAB_ORDER.indexOf(t) > TAB_ORDER.indexOf(tab) ? 1 : -1);
+        setTab(t);
+        window.scrollTo({ top: 0 });
+      }} />
       <Celebration show={celebrate !== null} phrase={celebrate ?? ""} />
       <HabitDetailSheet id={detailId} today={today} onClose={() => setDetailId(null)} />
       <DiarySheet open={diaryOpen} onClose={() => setDiaryOpen(false)} />

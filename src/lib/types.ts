@@ -87,6 +87,8 @@ export interface Habit {
   reminder?: { time: string; days?: number[] }; // lembrete (HH:MM)
   after?: string; // empilhamento: id do hábito que vem antes ("depois de X, faço Y")
   slot?: Slot; // momento do dia (rotina); ausente = qualquer hora
+  /** mini meta: cumprir pelo menos o mínimo em `days` dias a partir de `start` (sem prazo final) */
+  challenge?: { days: number; start: string };
   essential: boolean; // aparece no "dia difícil"
   createdAt: string; // ISO
   order: number;

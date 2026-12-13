@@ -1,5 +1,7 @@
 "use client";
 
+import { CHALLENGE_PRESETS } from "@/lib/challenge";
+import { dateKey } from "@/lib/dates";
 import { useState } from "react";
 import { AnimatePresence } from "motion/react";
 import { Collapse } from "./Collapse";
@@ -224,6 +226,7 @@ function HabitForm({
   const [idealLabel, setIdealLabel] = useState(initial?.idealLabel ?? "");
   const [essential, setEssential] = useState(initial?.essential ?? false);
   const [identity, setIdentity] = useState(initial?.identity ?? "");
+  const [challengeDays, setChallengeDays] = useState<number>(initial?.challenge?.days ?? 0);
   const [anchor, setAnchor] = useState(initial?.anchor ?? "");
   const [mode, setMode] = useState<FreqMode>(
     initial?.days?.length ? "days" : initial?.period === "week" ? "week" : initial?.period === "month" ? "month" : "day"
@@ -266,6 +269,9 @@ function HabitForm({
       slot,
       after,
       identity: identity.trim() || undefined,
+      challenge: challengeDays
+        ? { days: challengeDays, start: initial?.challenge?.start ?? dateKey() }
+        : undefined,
       anchor: anchor.trim() || undefined,
       period,
       periodGoal: mode === "day" ? undefined : fixed ? days.length : periodGoal,
@@ -592,9 +598,29 @@ function HabitForm({
 
       <Collapse
         title="Mais opções"
-        summary="Quem quer ser, quando e onde, lembrete, essencial"
+        summary="Desafio de dias, quem quer ser, lembrete, essencial"
       >
         <div className="flex flex-col gap-5">
+          <div className="flex flex-col gap-2">
+            <span className="text-sm text-muted">Mini meta (opcional)</span>
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Desafio de dias">
+              {[0, ...CHALLENGE_PRESETS].map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  aria-pressed={challengeDays === n}
+                  onClick={() => setChallengeDays(n)}
+                  className="min-h-11 rounded-full border px-4 text-[13px]"
+                  style={{ borderColor: challengeDays === n ? "var(--sage)" : "var(--line)", background: challengeDays === n ? "color-mix(in srgb, var(--sage) 16%, transparent)" : "transparent" }}
+                >
+                  {n === 0 ? "Sem desafio" : `${n} dias`}
+                </button>
+              ))}
+            </div>
+            <p className="text-[12px] text-muted">
+              Conta os dias em que você cumpre pelo menos o mínimo, sem exigir sequência. Ao terminar, você escolhe: continuar sem prazo ou começar outro.
+            </p>
+          </div>
           <div className="flex flex-col gap-2">
             <label className="flex flex-col gap-1.5 text-sm text-muted">
               Quem você está se tornando?

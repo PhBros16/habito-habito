@@ -143,6 +143,7 @@ function Main() {
   const [tab, setTab] = useState<Tab>("today");
   const [tabDir, setTabDir] = useState(1);
   const [tryKey, setTryKey] = useState<string | null>(null);
+  const [tryDays, setTryDays] = useState(0);
   const [evolutionOpen, setEvolutionOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [detailId, setDetailId] = useState<string | null>(null);
@@ -882,9 +883,14 @@ function Main() {
 
       {tab === "learn" && (
         <LearnPage
-          onTry={(key) => {
+          onTry={(key, days) => {
             setTryKey(key);
+            setTryDays(days ?? 0);
             setAddOpen(true);
+          }}
+          onPlanned={(title) => {
+            setTab("week");
+            showToast(`“${title}” entrou na sua semana.`);
           }}
           onOpenAbout={() => setAboutOpen(true)}
         />
@@ -944,9 +950,13 @@ function Main() {
         onClose={() => {
           setAddOpen(false);
           setEditing(null);
-          setTimeout(() => setTryKey(null), 300);
+          setTimeout(() => {
+            setTryKey(null);
+            setTryDays(0);
+          }, 300);
         }}
         startWith={tryKey}
+        startChallenge={tryDays}
         onAdd={(t) => {
           addHabit(t);
           if (tryKey) {

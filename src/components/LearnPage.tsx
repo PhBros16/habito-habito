@@ -7,6 +7,7 @@ import { useHabits } from "@/lib/store";
 import { GUIDES } from "@/lib/guides-data";
 import { EVIDENCE_LABEL, GUIDE_CATEGORIES, type Evidence, type Guide, type GuideCategory } from "@/lib/guides";
 import { TEMPLATES } from "@/lib/templates";
+import { DAY_NAMES, WEEK_ORDER, addToDay, emptyPlanner } from "@/lib/planner";
 import { GuideArt } from "./GuideArt";
 
 const EVIDENCE_COLOR: Record<Evidence, string> = {
@@ -31,7 +32,7 @@ function EvidenceBadge({ evidence, withHint = false }: { evidence: Evidence; wit
   );
 }
 
-export function LearnPage({ onTry, onOpenAbout }: { onTry: (templateKey: string) => void; onOpenAbout: () => void }) {
+export function LearnPage({ onTry, onPlanned, onOpenAbout }: { onTry: (templateKey: string, days?: number) => void; onPlanned: (title: string) => void; onOpenAbout: () => void }) {
   const { settings, updateSettings } = useHabits();
   const [query, setQuery] = useState("");
   const [cat, setCat] = useState<GuideCategory | "all">("all");
@@ -171,9 +172,13 @@ export function LearnPage({ onTry, onOpenAbout }: { onTry: (templateKey: string)
         read={guide ? read.includes(guide.id) : false}
         onToggleRead={() => guide && toggleRead(guide.id)}
         onClose={() => setOpenId(null)}
-        onTry={(key) => {
+        onTry={(key, days) => {
           setOpenId(null);
-          onTry(key);
+          onTry(key, days);
+        }}
+        onPlanned={(title) => {
+          setOpenId(null);
+          onPlanned(title);
         }}
       />
     </div>
@@ -186,12 +191,14 @@ function GuideSheet({
   onToggleRead,
   onClose,
   onTry,
+  onPlanned,
 }: {
   guide: Guide | null;
   read: boolean;
   onToggleRead: () => void;
   onClose: () => void;
-  onTry: (key: string) => void;
+  onTry: (key: string, days?: number) => void;
+  onPlanned: (title: string) => void;
 }) {
   // mantém o último guia durante a animação de saída
   const [last, setLast] = useState<Guide | null>(guide);
@@ -261,18 +268,7 @@ function GuideSheet({
             </ol>
           </section>
 
-          {tpl && (
-            <button
-              type="button"
-              onClick={() => onTry(tpl.key)}
-              className="flex flex-col items-start gap-0.5 rounded-3xl p-4 text-left"
-              style={{ background: "var(--ink)", color: "var(--bg)" }}
-            >
-              <span className="text-[12px] opacity-70">Teste por uma semana</span>
-              <span className="font-display text-lg">Criar o hábito “{tpl.habit.name}”</span>
-              <span className="text-[13px] opacity-80">Você ajusta nome, metas e frequência antes de salvar.</span>
-            </button>
-          )}
+          {tpl && <PracticePanel tplKey={tpl.key} onTry={onTry} onPlanned={onPlanned} />}
 
           {g.enso && (
             <p className="rounded-3xl border border-line p-4 text-[14px] leading-relaxed">
@@ -329,5 +325,71 @@ function GuideSheet({
         </article>
       )}
     </Sheet>
+  );
+}
+
+const DAY_CHIPS: { dow: number; label: string }[] = WEEK_ORDER.map((d) => ({ dow: d, label: DAY_NAMES[d].slice(0, 3) }));
+
+/** Do artigo para a prática: criar o hábito, começar com um desafio ou pôr na semana do Organizador. */
+function PracticePanel({ tplKey, onTry, onPlanned }: { tplKey: string; onTry: (key: string, days?: number) => void; onPlanned: (title: string) => void }) {
+  const tpl = TEMPLATES.find((t) => t.key === tplKey);
+  const { habits, settings, updateSettings } = useHabits();
+  const [days, setDays] = useState<number[]>([1, 2, 3, 4, 5]);
+  const [plan, setPlan] = useState(false);
+  if (!tpl) return null;
+  const name = tpl.habit.name;
+  const has = habits.some((h) => h.name.trim().toLowerCase() === name.trim().toLowerCase());
+  const toggle = (d: number) => setDays((cur) => (cur.includes(d) ? cur.filter((x) => x !== d) : [...cur, d]));
+  const save = () => {
+    if (!days.length) return;
+    let p = settings.planner ?? emptyPlanner();
+    for (const d of days) p = addToDay(p, name, d);
+    updateSettings({ planner: p });
+    onPlanned(name);
+  };
+  return (
+    <section aria-label="Pôr em prática" className="flex flex-col gap-3 rounded-3xl p-4" style={{ background: "var(--ink)", color: "var(--bg)" }}>
+      <div>
+        <p className="text-[12px] uppercase tracking-wide opacity-70">Pôr em prática</p>
+        <h3 className="font-display text-lg leading-snug">{has ? `Você já tem “${name}”` : `Comece com “${name}”`}</h3>
+        <p className="text-[13px] opacity-80">{has ? "Que tal reservar um horário fixo para ele na semana?" : "Pequeno e testável: você ajusta nome, metas e frequência antes de salvar."}</p>
+      </div>
+      {!has && (
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={() => onTry(tpl.key)} className="min-h-11 rounded-full px-4 text-[14px]" style={{ background: "var(--bg)", color: "var(--ink)" }}>
+            Criar o hábito
+          </button>
+          <button type="button" onClick={() => onTry(tpl.key, 7)} className="min-h-11 rounded-full border px-4 text-[14px]" style={{ borderColor: "color-mix(in srgb, var(--bg) 40%, transparent)" }}>
+            Com desafio de 7 dias
+          </button>
+        </div>
+      )}
+      <div className="flex flex-col gap-2">
+        <button type="button" aria-expanded={plan} onClick={() => setPlan((v) => !v)} className="min-h-11 self-start rounded-full border px-4 text-[14px]" style={{ borderColor: "color-mix(in srgb, var(--bg) 40%, transparent)" }}>
+          {plan ? "Fechar" : "Pôr na minha semana"}
+        </button>
+        {plan && (
+          <div className="flex flex-col gap-3">
+            <div className="grid grid-cols-7 gap-1" role="group" aria-label="Dias da semana">
+              {DAY_CHIPS.map(({ dow, label }) => (
+                <button
+                  key={dow}
+                  type="button"
+                  aria-pressed={days.includes(dow)}
+                  onClick={() => toggle(dow)}
+                  className="min-h-11 rounded-full px-0 text-[12.5px]"
+                  style={days.includes(dow) ? { background: "var(--bg)", color: "var(--ink)" } : { border: "1px solid color-mix(in srgb, var(--bg) 40%, transparent)" }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <button type="button" disabled={!days.length} onClick={save} className="min-h-11 self-start rounded-full px-5 text-[14px] disabled:opacity-40" style={{ background: "var(--bg)", color: "var(--ink)" }}>
+              Adicionar ao Organizador
+            </button>
+          </div>
+        )}
+      </div>
+    </section>
   );
 }

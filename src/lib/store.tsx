@@ -101,7 +101,13 @@ export function HabitsProvider({ children }: { children: ReactNode }) {
         settings.theme === "dark" ||
         (settings.theme === "system" &&
           window.matchMedia("(prefers-color-scheme: dark)").matches);
-      document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      const root = document.documentElement;
+      const next = dark ? "dark" : "light";
+      if (root.getAttribute("data-theme") !== next) {
+        root.classList.add("theme-anim");
+        window.setTimeout(() => root.classList.remove("theme-anim"), 500);
+      }
+      root.setAttribute("data-theme", next);
     };
     apply();
     try {

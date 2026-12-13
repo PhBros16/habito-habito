@@ -135,6 +135,25 @@ body {
   background: color-mix(in srgb, var(--sage) 35%, transparent);
 }
 
+/* Troca de tema: tudo muda de cor junto, sem piscar. Só vale por meio segundo. */
+.theme-anim,
+.theme-anim *,
+.theme-anim *::before,
+.theme-anim *::after {
+  transition: background-color 0.4s var(--ease-soft), color 0.4s var(--ease-soft), border-color 0.4s var(--ease-soft),
+    fill 0.4s var(--ease-soft), stroke 0.4s var(--ease-soft) !important;
+}
+
+/* Feedback de toque: o botão cede um pouco ao ser pressionado. */
+@layer base {
+  button:not(:disabled):not([data-nopress]) {
+    transition: transform 0.14s var(--ease-soft);
+  }
+  button:not(:disabled):not([data-nopress]):active {
+    transform: scale(0.97);
+  }
+}
+
 /* Utilidades */
 .card {
   background: var(--surface);

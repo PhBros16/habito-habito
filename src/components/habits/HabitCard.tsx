@@ -21,12 +21,14 @@ interface Props {
   progress?: { done: number; goal: number; label: string } | null;
   /** mini meta (desafio de N dias) */
   challenge?: ChallengeStatus | null;
+  /** atraso da animação de entrada (escalona a lista) */
+  enterDelay?: number;
   readOnly?: boolean;
   /** hoje não é um dos dias fixos do hábito */
   offDay?: boolean;
 }
 
-export function HabitCard({ habit, value, onChange, onRemove, onEdit, onToggleEssential, onDetails, progress, challenge, readOnly, offDay }: Props) {
+export function HabitCard({ habit, value, onChange, onRemove, onEdit, onToggleEssential, onDetails, progress, challenge, enterDelay = 0, readOnly, offDay }: Props) {
   const [menu, setMenu] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const View = habit.kind === "check" ? StampCheck : NumericHabit;
@@ -51,7 +53,7 @@ export function HabitCard({ habit, value, onChange, onRemove, onEdit, onToggleEs
       initial={{ opacity: 0, y: 18, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.2 } }}
-      transition={{ type: "spring", stiffness: 260, damping: 26 }}
+      transition={{ type: "spring", stiffness: 260, damping: 26, delay: enterDelay }}
       className="card relative p-5"
     >
       <header className="mb-4 flex items-start justify-between gap-3">

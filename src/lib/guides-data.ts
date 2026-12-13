@@ -2,6 +2,7 @@ import type { Guide } from "./guides";
 import { ARTICLES_2 } from "@/content/articles-2";
 import { articleToGuide } from "@/content/adapt";
 import { MORE_GUIDES } from "./guides-more";
+import { DEEP } from "@/content/deep";
 
 const BASE_GUIDES: Guide[] = [
   {
@@ -685,4 +686,6 @@ const BASE_GUIDES: Guide[] = [
 
 // Versões mais completas (articles-2) substituem os guias antigos sobre os mesmos temas.
 const REPLACED = new Set(["cerebro-plastico", "cerebro-preve", "memoria"]);
-export const GUIDES: Guide[] = [...BASE_GUIDES, ...ARTICLES_2.map(articleToGuide), ...MORE_GUIDES].filter((g) => !REPLACED.has(g.id));
+export const GUIDES: Guide[] = [...BASE_GUIDES, ...ARTICLES_2.map(articleToGuide), ...MORE_GUIDES]
+  .filter((g) => !REPLACED.has(g.id))
+  .map((g) => (DEEP[g.id] ? { ...g, deep: DEEP[g.id] } : g));

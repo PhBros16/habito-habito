@@ -11,6 +11,7 @@ import { trailProgress } from "@/lib/trail";
 import { guideScript, narrationMinutes, narrationSupported, useNarration } from "@/lib/narrate";
 import { DAY_NAMES, WEEK_ORDER, addToDay, emptyPlanner } from "@/lib/planner";
 import { GuideArt } from "./GuideArt";
+import { GuideFigure } from "./GuideFigure";
 
 const EVIDENCE_COLOR: Record<Evidence, string> = {
   forte: "var(--sage)",
@@ -246,6 +247,23 @@ function GuideSheet({
               )
             )}
           </section>
+
+          {g.deep && (
+            <section className="flex flex-col gap-5" aria-label="Aprofundar">
+              <h3 className="text-sm text-muted">Aprofundar</h3>
+              {g.deep.map((d) => (
+                <div key={d.heading} className="flex flex-col gap-2">
+                  <h4 className="font-display text-[1.15rem] leading-snug">{d.heading}</h4>
+                  {d.figure && <GuideFigure k={d.figure} />}
+                  {d.text.map((t, i) => (
+                    <p key={i} className="text-[15px] leading-relaxed">
+                      {t}
+                    </p>
+                  ))}
+                </div>
+              ))}
+            </section>
+          )}
 
           {g.myth && (
             <section className="flex flex-col gap-2 rounded-3xl border border-line p-4">

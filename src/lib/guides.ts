@@ -24,6 +24,8 @@ export const EVIDENCE_LABEL: Record<Evidence, { name: string; hint: string }> = 
   debatida: { name: "Tema debatido", hint: "A ideia é popular, mas a ciência discute os resultados." },
 };
 
+export type FigureKey = "sleep-cycles" | "caffeine" | "light-clock";
+
 export interface Guide {
   id: string;
   category: GuideCategory;
@@ -46,6 +48,8 @@ export interface Guide {
   sources: (string | { cite: string; url?: string })[];
   /** Chave de um modelo de hábito (templates.ts) que coloca o guia em prática. */
   tryHabit?: string;
+  /** "Aprofundar": seções longas opcionais, cada uma com uma gravura opcional. */
+  deep?: { heading: string; text: string[]; figure?: FigureKey }[];
   /** Uma frase: onde isso aparece no app. */
   enso?: string;
 }

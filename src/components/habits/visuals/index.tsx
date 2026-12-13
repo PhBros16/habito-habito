@@ -22,6 +22,8 @@ import { Swimmer } from "./Swimmer";
 import { Bike } from "./Bike";
 import { Cup } from "./Cup";
 import { Apple } from "./Apple";
+import { Pot } from "./Pot";
+import { Pushup } from "./Pushup";
 import { Skate } from "./Skate";
 import { Sun } from "./Sun";
 import { Tree } from "./Tree";
@@ -82,6 +84,8 @@ export const VISUALS: Record<NumericVisualKey, VisualDef> = {
   house: { name: "Casa", hint: "organizar, limpar", Component: House, bursts: true, add: "pop", remove: "ebb" },
   tooth: { name: "Dente", hint: "higiene, escovar", Component: Tooth, bursts: true, add: "twinkle", remove: "ebb" },
   phone: { name: "Celular", hint: "menos telas", Component: Phone, bursts: true, add: "pop", remove: "ebb" },
+  pushup: { name: "Flexão", hint: "flexões, prancha, calistenia", Component: Pushup, bursts: true, add: "pop", remove: "ebb" },
+  pot: { name: "Panela", hint: "cozinhar, refeições, receitas", Component: Pot, bursts: true, add: "pop", remove: "ebb" },
   tree: { name: "Árvore", hint: "crescer, paciência, raízes", Component: Tree, bursts: true, add: "pop", remove: "ebb" },
   skate: { name: "Skate", hint: "skate, patins, manobras", Component: Skate, bursts: true, add: "step", remove: "unstep" },
   walker: { name: "Caminhante", hint: "caminhar, trilha, passos", Component: Walker, bursts: true, add: "step", remove: "unstep" },
@@ -111,6 +115,8 @@ export const VISUAL_ORDER: NumericVisualKey[] = [
   "sun",
   "tree",
   "skate",
+  "pushup",
+  "pot",
   "music",
   "palette",
   "code",

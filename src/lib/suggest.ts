@@ -8,6 +8,8 @@ const norm = (s: string) =>
 
 /** Palavras-chave (sem acento) -> visual. A ordem importa: o primeiro grupo que casar vence. */
 const NUMERIC: [RegExp, VisualKey][] = [
+  [/flexao|flexoes|prancha|polichinelo|paralela|push.?up/, "pushup"],
+  [/cozinh|panela|receita|jantar|almoco|marmita|refeicao|preparar comida|fogao/, "pot"],
   [/skate|patins|patinar|manobra|longboard|\bpista de skate/, "skate"],
   [/natacao|nadar|piscina|hidroginastica|\bnado\b/, "swimmer"],
   [/pedal|bike|bicicleta|ciclismo|spinning/, "bike"],

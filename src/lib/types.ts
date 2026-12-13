@@ -36,7 +36,9 @@ export type NumericVisualKey =
   | "phone"
   | "walker"
   | "tree"
-  | "skate";
+  | "skate"
+  | "pushup"
+  | "pot";
 export type CheckVisualKey = "stamp" | "sunrise" | "lamp" | "shield" | "pill" | "sparkle";
 export type VisualKey = NumericVisualKey | CheckVisualKey;
 export type PresetAccent =

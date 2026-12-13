@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { DotsIcon } from "@/components/icons";
 import type { Habit } from "@/lib/types";
+import type { ChallengeStatus } from "@/lib/challenge";
 import { NumericHabit } from "./NumericHabit";
 import { StampCheck } from "./StampCheck";
 import { accentColor } from "./shared";
@@ -18,12 +19,14 @@ interface Props {
   onDetails?: () => void;
   /** progresso da meta semanal/mensal, quando o hábito tem frequência */
   progress?: { done: number; goal: number; label: string } | null;
+  /** mini meta (desafio de N dias) */
+  challenge?: ChallengeStatus | null;
   readOnly?: boolean;
   /** hoje não é um dos dias fixos do hábito */
   offDay?: boolean;
 }
 
-export function HabitCard({ habit, value, onChange, onRemove, onEdit, onToggleEssential, onDetails, progress, readOnly, offDay }: Props) {
+export function HabitCard({ habit, value, onChange, onRemove, onEdit, onToggleEssential, onDetails, progress, challenge, readOnly, offDay }: Props) {
   const [menu, setMenu] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const View = habit.kind === "check" ? StampCheck : NumericHabit;
@@ -70,6 +73,22 @@ export function HabitCard({ habit, value, onChange, onRemove, onEdit, onToggleEs
           {habit.anchor && <p className="mt-1 text-[13px] text-muted">↳ {habit.anchor}</p>}
           {habit.identity && (
             <p className="mt-1 text-[13px] italic text-muted">{habit.identity}</p>
+          )}
+          {challenge && !challenge.complete && (
+            <div className="mt-2 flex items-center gap-2" aria-label={`Desafio: ${challenge.done} de ${challenge.days} dias`}>
+              <span className="text-[12px] text-muted tabular-nums">
+                {challenge.upcoming ? `Desafio de ${challenge.days} dias começa amanhã` : `Desafio · ${challenge.done} de ${challenge.days} dias`}
+              </span>
+              <span className="h-1.5 w-16 overflow-hidden rounded-full bg-surface-2" aria-hidden>
+                <motion.i
+                  className="block h-full rounded-full"
+                  style={{ background: accentColor(habit.accent) }}
+                  initial={false}
+                  animate={{ width: `${Math.round(challenge.pct * 100)}%` }}
+                  transition={{ type: "spring", stiffness: 140, damping: 20 }}
+                />
+              </span>
+            </div>
           )}
         </div>
         <div className="relative" ref={menuRef}>

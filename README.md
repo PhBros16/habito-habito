@@ -140,6 +140,10 @@ Depois de alguns dias de prática, um cartão discreto convida a instalar o app 
 
 Os dados ficam só no aparelho. Depois de 7 dias de prática o app sugere baixar um backup (e repete a cada 30 dias). Remover um hábito pede confirmação dentro do app. Teste: `tests/t15.py`.
 
+## Mini metas (desafios)
+
+Em "Mais opções" do hábito: Mini meta de 7, 14, 21, 30, 60 ou 90 dias. O cartão mostra "Desafio · 12 de 30 dias" com uma barrinha. Conta os dias em que você cumpre pelo menos o mínimo, sem exigir sequência: um dia ruim só alonga o desafio. Ao chegar na meta, aparece o cartão "Desafio concluído" com "Continuar sem prazo" (vira meta diária contínua) ou "Novo desafio" maior. Teste: `tests/t24.py`.
+
 ## Organizador (aba Semana)
 
 Monte a semana em texto ("segunda: javascript, inglês, faculdade, sql"), dê horário a cada afazer e marque como feito. A tela Hoje mostra o cartão "No organizador hoje" e, dentro da janela de 1 hora a partir do horário, o aviso "Na hora" com Feito e Depois (só com o app aberto). Com a notificação ligada em Ajustes, um aviso do sistema sai uma vez por item e dia quando o app está em segundo plano (computador e Android; no iPhone não é confiável); em outra aba do app aparece um toast. Em Ajustes, o botão do `.ics` leva os horários ao calendário do celular, que avisa mesmo com o app fechado. Testes: `tests/t19.py`, `t20.py`, `t21.py`, `t22.py` e `t23.py` (relógio simulado).

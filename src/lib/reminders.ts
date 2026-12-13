@@ -35,6 +35,22 @@ export const markNotified = (h: Habit, day: string) => {
   }
 };
 
+const planKey = (id: string, day: string) => `enso:notified:plan:${day}:${id}`;
+export const planWasNotified = (id: string, day: string) => {
+  try {
+    return localStorage.getItem(planKey(id, day)) === "1";
+  } catch {
+    return false;
+  }
+};
+export const planMarkNotified = (id: string, day: string) => {
+  try {
+    localStorage.setItem(planKey(id, day), "1");
+  } catch {
+    /* ok */
+  }
+};
+
 export const notificationState = (): "unsupported" | NotificationPermission =>
   typeof Notification === "undefined" ? "unsupported" : Notification.permission;
 

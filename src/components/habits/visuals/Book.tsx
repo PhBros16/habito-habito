@@ -1,148 +1,66 @@
 "use client";
 
-import type { CSSProperties } from "react";
 import { motion } from "motion/react";
-import { accentColor, accentSoft } from "../shared";
+import { accentColor } from "../shared";
+import { Rise, Scene, SPR, clamp01, loop } from "./kit";
 import type { VisualProps } from "./types";
 
-const PAGE_W = 49;
-const PAGE_H = 62;
-const PAGE_TOP = 14;
-const LEFT_X = 6;
-const RIGHT_X = 57;
+const SP = 48; // lombada
+const TOP = 34;
+const H = 38;
+const W = 33;
+const LINES = [0, 1, 2, 3, 4, 5];
 
-const SPRING = { type: "spring" as const, stiffness: 120, damping: 18 };
-
-/** Linhas de texto desfocadas que dão cara de página. */
-function Lines({ color }: { color: string }) {
-  const widths = [86, 100, 92, 100, 70, 96];
+/** Uma página aberta (lado: -1 esquerda, 1 direita) com linhas de texto; `lit` pinta as linhas já lidas. */
+function Page({ side, lit, color }: { side: -1 | 1; lit: boolean; color: string }) {
+  const x = side < 0 ? SP - W : SP;
   return (
-    <>
-      {widths.map((w, i) => (
-        <i
-          key={i}
-          className="absolute block rounded-full"
-          style={{ left: 7, top: 9 + i * 8.5, height: 2, width: `calc(${w}% - 14px)`, background: color }}
-        />
+    <g>
+      <rect x={x} y={TOP} width={W} height={H} rx="3" fill="var(--surface)" stroke="var(--line)" strokeWidth="0.8" />
+      {LINES.map((i) => (
+        <rect key={i} x={x + 4.5} y={TOP + 6 + i * 5.2} width={i === 5 ? 13 : W - 9} height="1.7" rx="0.85" fill={lit ? color : "var(--line)"} opacity={lit ? 0.75 : 0.9} />
       ))}
-    </>
+    </g>
   );
 }
 
-/**
- * Livro aberto. As páginas lidas se acumulam na esquerda (a pilha engrossa) e as
- * restantes afinam na direita. A cada toque, uma página vira de verdade.
- */
+/** Livro aberto: a pilha lida cresce à esquerda, a restante afina à direita e cada toque vira uma página. */
 export function Book({ habit, frac, bursts, onBurstDone }: VisualProps) {
-  const accent = accentColor(habit.accent);
-  const readLine = accentSoft(habit.accent, 42);
-  const pendingLine = "var(--line)";
-
-  const left = 3 + frac * 13; // espessura da pilha lida
-  const right = 3 + (1 - frac) * 13; // espessura da pilha restante
-
-  const edge = (color: string): CSSProperties => ({
-    backgroundImage: `repeating-linear-gradient(to bottom, ${color} 0, ${color} 1.5px, transparent 1.5px, transparent 3px)`,
-    borderRadius: "0 0 4px 4px",
-  });
-
-  const page = (extra: CSSProperties): CSSProperties => ({
-    position: "absolute",
-    top: PAGE_TOP,
-    width: PAGE_W,
-    height: PAGE_H,
-    background: "var(--surface)",
-    border: "1px solid var(--line)",
-    ...extra,
-  });
-
+  const color = accentColor(habit.accent);
+  const f = clamp01(frac);
+  const left = 1.2 + f * 4.6;
+  const right = 1.2 + (1 - f) * 4.6;
   return (
-    <div className="relative" style={{ width: 112, height: 104, perspective: 700 }}>
-      {/* capa */}
-      <div
-        className="absolute left-0 top-2 rounded-[10px]"
-        style={{
-          width: 112,
-          height: 88,
-          background: accentSoft(habit.accent, 28),
-          border: `1px solid ${accentSoft(habit.accent, 50)}`,
-        }}
-      />
-
-      {/* pilhas de páginas (espessura) */}
-      <motion.div
-        className="absolute"
-        style={{ left: LEFT_X + 2, top: PAGE_TOP + PAGE_H, width: PAGE_W - 2, ...edge(accentSoft(habit.accent, 60)) }}
-        initial={false}
-        animate={{ height: left }}
-        transition={SPRING}
-      />
-      <motion.div
-        className="absolute"
-        style={{ left: RIGHT_X, top: PAGE_TOP + PAGE_H, width: PAGE_W - 2, ...edge(accentSoft(habit.accent, 24)) }}
-        initial={false}
-        animate={{ height: right }}
-        transition={SPRING}
-      />
-
-      {/* páginas abertas */}
-      <div style={page({ left: LEFT_X, borderRadius: "7px 2px 2px 7px" })}>
-        <Lines color={readLine} />
-      </div>
-      <div style={page({ left: RIGHT_X, borderRadius: "2px 7px 7px 2px" })}>
-        <Lines color={pendingLine} />
-      </div>
-
-      {/* fita marcadora */}
-      <div
-        className="absolute"
-        style={{
-          left: 53,
-          top: 8,
-          width: 6,
-          height: 40,
-          background: accent,
-          clipPath: "polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%)",
-        }}
-      />
-
-      {/* páginas virando (uma por toque) */}
-      {bursts.map((b) => (
-        <motion.div
-          key={b.id}
-          className="absolute"
-          style={{
-            left: RIGHT_X,
-            top: PAGE_TOP,
-            width: PAGE_W,
-            height: PAGE_H,
-            transformOrigin: "left center",
-            transformStyle: "preserve-3d",
-          }}
-          initial={{ rotateY: b.dir > 0 ? 0 : -180 }}
-          animate={{ rotateY: b.dir > 0 ? -180 : 0 }}
-          transition={{ duration: b.dir > 0 ? 0.7 : 0.6, delay: b.delay, ease: [0.45, 0, 0.2, 1] }}
-          onAnimationComplete={() => onBurstDone(b.id)}
-        >
-          <div
-            style={{
-              ...page({ left: 0, top: 0, borderRadius: "2px 7px 7px 2px" }),
-              backfaceVisibility: "hidden",
-            }}
+    <Scene color={color} bg={0.12}>
+      {/* luz de leitura */}
+      <motion.circle cx="76" cy="28" r="16" fill={color} opacity="0.16" animate={{ opacity: [0.12, 0.22, 0.12] }} transition={loop(4)} />
+      <circle cx="76" cy="28" r="4" fill={color} opacity="0.55" />
+      <rect x="0" y="76" width="96" height="8" fill={color} opacity="0.28" />
+      <motion.g animate={{ y: [0, -0.8, 0] }} transition={loop(3.6)}>
+        {/* capa e espessura das pilhas */}
+        <rect x={SP - W - 3} y={TOP + 2} width={W * 2 + 6} height={H + 3} rx="5" fill={color} opacity="0.5" />
+        <motion.rect initial={false} animate={{ height: left }} transition={SPR} x={SP - W + 1} y={TOP + H} width={W - 1} fill={color} opacity="0.55" />
+        <motion.rect initial={false} animate={{ height: right }} transition={SPR} x={SP} y={TOP + H} width={W - 1} fill={color} opacity="0.3" />
+        <Page side={-1} lit color={color} />
+        <Page side={1} lit={false} color={color} />
+        <line x1={SP} y1={TOP} x2={SP} y2={TOP + H} stroke="var(--line)" strokeWidth="1" />
+        {/* fita marcadora */}
+        <path d={`M${SP + 8} ${TOP - 4} h4 v${H * 0.72} l-2 -2.4 l-2 2.4 Z`} fill={color} />
+        {/* páginas virando */}
+        {bursts.map((b) => (
+          <motion.g
+            key={b.id}
+            style={{ transformOrigin: `${SP}px ${TOP + H / 2}px` }}
+            initial={{ scaleX: b.dir > 0 ? 1 : -1 }}
+            animate={{ scaleX: b.dir > 0 ? -1 : 1 }}
+            transition={{ duration: 0.55, delay: b.delay, ease: [0.45, 0, 0.2, 1] }}
+            onAnimationComplete={() => onBurstDone(b.id)}
           >
-            <Lines color={pendingLine} />
-          </div>
-          <div
-            style={{
-              ...page({ left: 0, top: 0, borderRadius: "7px 2px 2px 7px" }),
-              backfaceVisibility: "hidden",
-              transform: "rotateY(180deg)",
-            }}
-          >
-            <Lines color={readLine} />
-          </div>
-        </motion.div>
-      ))}
-    </div>
+            <Page side={1} lit={false} color={color} />
+          </motion.g>
+        ))}
+      </motion.g>
+      <Rise bursts={bursts} onBurstDone={onBurstDone} color={color} origin={[SP, TOP - 2]} spread={26} height={22} count={3} />
+    </Scene>
   );
 }

@@ -40,7 +40,8 @@ import { ConfirmSheet } from "./ConfirmSheet";
 import { BackupCard } from "./BackupCard";
 import { InstallCard } from "./InstallCard";
 import { RoutineSheet } from "./RoutineSheet";
-import { dueReminders, markNotified, systemNotify, wasNotified } from "@/lib/reminders";
+import { dueReminders, markNotified, planMarkNotified, planWasNotified, systemNotify, wasNotified } from "@/lib/reminders";
+import { dueNow, emptyPlanner } from "@/lib/planner";
 import { profileLine } from "@/lib/profile";
 import { missedRun, reviewWeekStart } from "@/lib/stats";
 import { CheckIn } from "./CheckIn";
@@ -280,8 +281,10 @@ function Main() {
   };
 
   // lembretes: confere a cada 30 s se algum horário já chegou (com o app aberto)
+  const plannerRef = useRef(settings.planner ?? emptyPlanner());
   useEffect(() => {
     remindRef.current = showToast;
+    plannerRef.current = settings.planner ?? emptyPlanner();
   });
   useEffect(() => {
     const check = () => {
@@ -298,6 +301,13 @@ function Main() {
         const text = `${h.emoji ?? "🔔"} Hora de: ${h.name}. O mínimo já conta.`;
         remindRef.current(text);
         if (document.visibilityState !== "visible") void systemNotify("Enso", `${h.name}: o mínimo já conta.`);
+      }
+      // Organizador: o item "na hora" avisa uma vez por dia (toast se estiver na tela, aviso do sistema se não)
+      const item = dueNow(plannerRef.current, day, now.getHours() * 60 + now.getMinutes());
+      if (item && !planWasNotified(item.id, day)) {
+        planMarkNotified(item.id, day);
+        if (document.visibilityState !== "visible") void systemNotify("Enso", `${item.time} · ${item.title}`);
+        else remindRef.current(`⏰ Na hora: ${item.title}`);
       }
     };
     check();

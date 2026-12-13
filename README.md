@@ -142,7 +142,7 @@ Os dados ficam só no aparelho. Depois de 7 dias de prática o app sugere baixar
 
 ## Organizador (aba Semana)
 
-Monte a semana em texto ("segunda: javascript, inglês, faculdade, sql"), dê horário a cada afazer e marque como feito. A tela Hoje mostra o cartão "No organizador hoje" e, dentro da janela de 1 hora a partir do horário, o aviso "Na hora" com Feito e Depois (só com o app aberto). Em Ajustes, o botão do `.ics` leva os horários ao calendário do celular, que avisa mesmo com o app fechado. Testes: `tests/t19.py`, `t20.py`, `t21.py` e `t22.py` (relógio simulado).
+Monte a semana em texto ("segunda: javascript, inglês, faculdade, sql"), dê horário a cada afazer e marque como feito. A tela Hoje mostra o cartão "No organizador hoje" e, dentro da janela de 1 hora a partir do horário, o aviso "Na hora" com Feito e Depois (só com o app aberto). Com a notificação ligada em Ajustes, um aviso do sistema sai uma vez por item e dia quando o app está em segundo plano (computador e Android; no iPhone não é confiável); em outra aba do app aparece um toast. Em Ajustes, o botão do `.ics` leva os horários ao calendário do celular, que avisa mesmo com o app fechado. Testes: `tests/t19.py`, `t20.py`, `t21.py`, `t22.py` e `t23.py` (relógio simulado).
 
 ## Acessibilidade
 

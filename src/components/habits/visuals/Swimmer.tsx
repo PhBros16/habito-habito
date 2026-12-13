@@ -15,7 +15,7 @@ const HIP: [number, number] = [-13, 0.6];
 /** Nadador de crawl: o braço sai da água por cima da cabeça, as pernas batem e as ondas deslizam. */
 export function Swimmer({ habit, value, frac, bursts, onBurstDone }: VisualProps) {
   const color = accentColor(habit.accent);
-  const x = 16 + clamp01(frac) * 50;
+  const x = 37 + clamp01(frac) * 33;
   const w = value > 0 ? 3.6 : 1.8; // rad/s
   const arm = useRef<SVGPolylineElement>(null);
   const armB = useRef<SVGPolylineElement>(null);

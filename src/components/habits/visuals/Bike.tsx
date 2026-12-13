@@ -28,7 +28,7 @@ export function Bike({ habit, value, frac, bursts, onBurstDone }: VisualProps) {
   const color = accentColor(habit.accent);
   const active = value > 0;
   const speed = active ? 6.5 : 3; // rad/s
-  const x = 8 + clamp01(frac) * 40;
+  const x = 15 + clamp01(frac) * 35;
   const legA = useRef<SVGPolylineElement>(null);
   const legB = useRef<SVGPolylineElement>(null);
   const crank = useRef<SVGLineElement>(null);

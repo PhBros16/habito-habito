@@ -261,6 +261,12 @@ function GuideSheet({
                       {t}
                     </p>
                   ))}
+                  {d.example && (
+                    <p className="rounded-2xl border border-line p-3 text-[14px] leading-relaxed">
+                      <span className="block text-[12px] uppercase tracking-wide text-muted">Na prática</span>
+                      {d.example}
+                    </p>
+                  )}
                 </div>
               ))}
             </section>

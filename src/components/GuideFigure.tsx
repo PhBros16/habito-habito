@@ -80,6 +80,127 @@ function LightClock() {
   );
 }
 
+function Forgetting() {
+  const x = (d: number) => 46 + (d / 14) * 262;
+  const y = (v: number) => 20 + (1 - v) * 90;
+  // sem revisão: queda rápida. Com revisões nos dias 1, 3 e 7: a queda fica mais lenta a cada vez.
+  const seg = (from: number, to: number, start: number, k: number) =>
+    Array.from({ length: 17 }, (_, i) => {
+      const d = from + ((to - from) * i) / 16;
+      return `${i ? "L" : "M"}${x(d).toFixed(1)} ${y(start * Math.exp(-k * (d - from))).toFixed(1)}`;
+    }).join(" ");
+  const ks = [0.55, 0.3, 0.17, 0.1];
+  const at = [0, 1, 3, 7];
+  let v = 1;
+  const paths: string[] = [];
+  at.forEach((a, i) => {
+    const to = i < at.length - 1 ? at[i + 1] : 14;
+    paths.push(seg(a, to, v, ks[i]));
+    v = v * Math.exp(-ks[i] * (to - a));
+    v = Math.min(1, v + 0.55);
+  });
+  return (
+    <Frame label="Ilustração: sem revisar o esquecimento é rápido; cada revisão deixa a curva mais lenta" caption="Ilustração da ideia de Ebbinghaus: a linha pontilhada é sem revisão; a cheia, com revisões nos dias 1, 3 e 7.">
+      {[0, 0.5, 1].map((t) => <line key={t} x1="42" x2="308" y1={y(t)} y2={y(t)} stroke="var(--line)" strokeWidth="0.6" />)}
+      <path d={seg(0, 14, 1, 0.55)} fill="none" stroke="var(--muted)" strokeWidth="1.6" strokeDasharray="3 3" />
+      {paths.map((d, i) => <path key={i} d={d} fill="none" stroke="var(--sage)" strokeWidth="2.2" strokeLinecap="round" />)}
+      {[1, 3, 7].map((d) => <circle key={d} cx={x(d)} cy={y(1)} r="3.2" fill="var(--sage)" />)}
+      <text x="2" y={y(1) + 3} {...T}>lembro</text>
+      <text x="2" y={y(0) + 3} {...T}>perdi</text>
+      {[0, 1, 3, 7, 14].map((d) => <text key={d} x={x(d)} y="136" {...T} textAnchor="middle">{d === 0 ? "hoje" : `dia ${d}`}</text>)}
+    </Frame>
+  );
+}
+
+function Spacing() {
+  const days = Array.from({ length: 10 }, (_, i) => i);
+  const x = (i: number) => 22 + i * 28;
+  const row = (y0: number, marks: number[], label: string) => (
+    <g>
+      <text x="2" y={y0 - 14} {...T}>{label}</text>
+      {days.map((i) => <rect key={i} x={x(i)} y={y0 - 8} width="22" height="22" rx="6" fill={marks.includes(i) ? "var(--sage)" : "var(--line)"} opacity={marks.includes(i) ? 1 : 0.45} />)}
+    </g>
+  );
+  return (
+    <Frame h={130} label="Ilustração: estudar tudo num dia contra distribuir em dias diferentes" caption="Mesmo tempo total de estudo: amontoado de uma vez ou espalhado em quatro dias." >
+      {row(42, [8, 9], "Amontoar (véspera da prova)")}
+      {row(98, [0, 2, 5, 8], "Espaçar (dias diferentes)")}
+    </Frame>
+  );
+}
+
+function Interleaving() {
+  const mk = (seq: string, y0: number, label: string) => (
+    <g>
+      <text x="2" y={y0 - 12} {...T}>{label}</text>
+      {[...seq].map((c, i) => (
+        <g key={i}>
+          <rect x={14 + i * 25} y={y0 - 6} width="21" height="21" rx="6" fill={c === "A" ? "var(--sage)" : c === "B" ? "var(--muted)" : "var(--ink)"} opacity={c === "A" ? 1 : c === "B" ? 0.55 : 0.8} />
+          <text x={24.5 + i * 25} y={y0 + 8} {...T} fill="var(--bg)" textAnchor="middle" style={{ fill: "var(--bg)", fontSize: 9 }}>{c}</text>
+        </g>
+      ))}
+    </g>
+  );
+  return (
+    <Frame h={130} label="Ilustração: praticar em blocos contra intercalar tipos de exercício" caption="A, B e C são tipos de problema. Intercalar parece mais difícil na hora e costuma render mais depois.">
+      {mk("AAABBBCCC", 42, "Em blocos")}
+      {mk("ABCBCACAB", 98, "Intercalado")}
+    </Frame>
+  );
+}
+
+function MemoryTypes() {
+  const box = (x: number, y: number, w: number, t: string, sub: string, strong = false) => (
+    <g>
+      <rect x={x} y={y} width={w} height="34" rx="9" fill={strong ? "var(--sage)" : "var(--line)"} opacity={strong ? 0.35 : 0.5} />
+      <text x={x + w / 2} y={y + 15} {...T} textAnchor="middle" style={{ fill: "var(--ink)", fontSize: 10 }}>{t}</text>
+      <text x={x + w / 2} y={y + 27} {...T} textAnchor="middle">{sub}</text>
+    </g>
+  );
+  return (
+    <Frame h={150} label="Mapa simples dos tipos de memória de longo prazo" caption="Um mapa didático: a divisão é útil para estudar, mas o cérebro não guarda cada tipo numa gaveta separada.">
+      {box(100, 8, 120, "Longo prazo", "o que fica", true)}
+      <path d="M160 42 V56 M80 56 H240 M80 56 V66 M240 56 V66" stroke="var(--muted)" strokeWidth="1" fill="none" />
+      {box(18, 66, 124, "Explícita", "dá para contar")}
+      {box(178, 66, 124, "Implícita", "só se mostra no fazer")}
+      <path d="M80 100 V112 M40 112 H120 M40 112 V120 M120 112 V120 M240 100 V120" stroke="var(--muted)" strokeWidth="1" fill="none" />
+      <text x="40" y="136" {...T} textAnchor="middle">fatos</text>
+      <text x="120" y="136" {...T} textAnchor="middle">episódios</text>
+      <text x="240" y="136" {...T} textAnchor="middle">habilidades, hábitos</text>
+    </Frame>
+  );
+}
+
+function Prediction() {
+  const node = (x: number, y: number, t: string) => (
+    <g>
+      <rect x={x} y={y} width="104" height="32" rx="10" fill="var(--sage)" opacity="0.28" />
+      <text x={x + 52} y={y + 20} {...T} textAnchor="middle" style={{ fill: "var(--ink)", fontSize: 10 }}>{t}</text>
+    </g>
+  );
+  return (
+    <Frame h={150} label="Ciclo: prever, perceber, comparar e ajustar" caption="Quando o que acontece difere do que se esperava, o erro de previsão serve de sinal para ajustar a próxima previsão.">
+      {node(18, 20, "1. Prevê")}
+      {node(198, 20, "2. Percebe")}
+      {node(198, 98, "3. Compara")}
+      {node(18, 98, "4. Ajusta")}
+      <g stroke="var(--muted)" strokeWidth="1.2" fill="none" strokeLinecap="round">
+        <path d="M124 36 H194" /><path d="M250 54 V94" /><path d="M194 114 H124" /><path d="M70 94 V54" />
+      </g>
+      <g fill="var(--muted)"><path d="M194 36 l-6 -3.5 v7z" /><path d="M250 94 l-3.5 -6 h7z" /><path d="M124 114 l6 -3.5 v7z" /><path d="M70 54 l-3.5 6 h7z" /></g>
+    </Frame>
+  );
+}
+
 export function GuideFigure({ k }: { k: FigureKey }) {
-  return k === "sleep-cycles" ? <SleepCycles /> : k === "caffeine" ? <Caffeine /> : <LightClock />;
+  switch (k) {
+    case "sleep-cycles": return <SleepCycles />;
+    case "caffeine": return <Caffeine />;
+    case "light-clock": return <LightClock />;
+    case "forgetting": return <Forgetting />;
+    case "spacing": return <Spacing />;
+    case "interleaving": return <Interleaving />;
+    case "memory-types": return <MemoryTypes />;
+    case "prediction": return <Prediction />;
+  }
 }

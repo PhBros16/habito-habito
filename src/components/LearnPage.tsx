@@ -12,6 +12,7 @@ import { getNoVoices, getPtVoices, guideScript, narrationMinutes, narrationSuppo
 import { DAY_NAMES, WEEK_ORDER, addToDay, emptyPlanner } from "@/lib/planner";
 import { GuideArt } from "./GuideArt";
 import { GuideFigure } from "./GuideFigure";
+import { quizFor, type Question } from "@/lib/quiz";
 
 const EVIDENCE_COLOR: Record<Evidence, string> = {
   forte: "var(--sage)",
@@ -35,11 +36,11 @@ function EvidenceBadge({ evidence, withHint = false }: { evidence: Evidence; wit
   );
 }
 
-export function LearnPage({ onTry, onPlanned, onOpenAbout }: { onTry: (templateKey: string, days?: number) => void; onPlanned: (title: string) => void; onOpenAbout: () => void }) {
+export function LearnPage({ onTry, onPlanned, onOpenAbout, initialOpenId = null }: { initialOpenId?: string | null; onTry: (templateKey: string, days?: number) => void; onPlanned: (title: string) => void; onOpenAbout: () => void }) {
   const { settings, updateSettings } = useHabits();
   const [query, setQuery] = useState("");
   const [cat, setCat] = useState<GuideCategory | "all">("all");
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(initialOpenId);
   const read = settings.guidesRead;
 
   const list = useMemo(() => {
@@ -294,6 +295,8 @@ function GuideSheet({
           </section>
 
           {tpl && <PracticePanel tplKey={tpl.key} onTry={onTry} onPlanned={onPlanned} />}
+
+          <Fixar key={g.id} guide={g} />
 
           {g.enso && (
             <p className="rounded-3xl border border-line p-4 text-[14px] leading-relaxed">
@@ -571,6 +574,93 @@ function Listen({ guide }: { guide: Guide }) {
         <span className="block h-1 overflow-hidden rounded-full bg-surface-2" aria-hidden>
           <motion.span className="block h-full rounded-full" style={{ background: "var(--sage)" }} animate={{ width: `${((n.index + 1) / n.total) * 100}%` }} transition={{ duration: 0.3 }} />
         </span>
+      )}
+    </section>
+  );
+}
+
+
+function Fixar({ guide }: { guide: Guide }) {
+  const qs = useMemo(() => quizFor(guide, GUIDES), [guide]);
+  const [i, setI] = useState(0);
+  const [chosen, setChosen] = useState<number | null>(null);
+  const [right, setRight] = useState(0);
+  if (!qs.length) return null;
+  const done = i >= qs.length;
+  const q: Question | undefined = qs[i];
+  const options = q ? (q.kind === "vf" ? ["Verdadeiro", "Falso"] : q.options) : [];
+  const correctIdx = q ? (q.kind === "vf" ? (q.answer ? 0 : 1) : q.answer) : -1;
+  return (
+    <section aria-label="Fixar" className="flex flex-col gap-3 rounded-3xl border border-line p-4">
+      <h3 className="text-sm text-muted">Para fixar</h3>
+      {done ? (
+        <div className="flex flex-col gap-2">
+          <p className="font-display text-lg">
+            {right === qs.length ? "Tudo certo." : "Boa revisão."} Você acertou {right} de {qs.length}.
+          </p>
+          <p className="text-[14px] text-muted">Errar aqui faz parte: relembrar já ajuda a memória a ficar.</p>
+          <button
+            type="button"
+            onClick={() => {
+              setI(0);
+              setChosen(null);
+              setRight(0);
+            }}
+            className="min-h-11 self-start rounded-full border border-line px-4 text-[14px]"
+          >
+            Refazer
+          </button>
+        </div>
+      ) : (
+        <>
+          <p className="text-[15px] leading-snug">{q!.prompt}</p>
+          <div className="flex flex-col gap-2" role="group" aria-label="Respostas">
+            {options.map((o, k) => {
+              const shown = chosen !== null;
+              const isRight = shown && k === correctIdx;
+              const isWrong = shown && k === chosen && k !== correctIdx;
+              return (
+                <button
+                  key={o}
+                  type="button"
+                  disabled={shown}
+                  onClick={() => {
+                    setChosen(k);
+                    if (k === correctIdx) setRight((r) => r + 1);
+                  }}
+                  className="min-h-11 rounded-2xl border px-3 py-2 text-left text-[14px] leading-snug"
+                  style={{
+                    borderColor: isRight ? "var(--sage)" : "var(--line)",
+                    background: isRight ? "color-mix(in srgb, var(--sage) 16%, transparent)" : undefined,
+                    opacity: isWrong ? 0.6 : 1,
+                  }}
+                >
+                  {o}
+                  {isRight && <span className="sr-only"> (resposta certa)</span>}
+                </button>
+              );
+            })}
+          </div>
+          {chosen !== null && (
+            <div role="status" className="flex flex-col gap-2">
+              <p className="text-[14px] leading-relaxed">
+                <strong>{chosen === correctIdx ? "Isso. " : "Quase. "}</strong>
+                {q!.explain}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setI(i + 1);
+                  setChosen(null);
+                }}
+                className="min-h-11 self-start rounded-full px-4 text-[14px]"
+                style={{ background: "var(--ink)", color: "var(--bg)" }}
+              >
+                {i + 1 >= qs.length ? "Ver resultado" : "Próxima"}
+              </button>
+            </div>
+          )}
+        </>
       )}
     </section>
   );

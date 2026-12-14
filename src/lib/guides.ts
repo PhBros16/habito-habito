@@ -24,7 +24,7 @@ export const EVIDENCE_LABEL: Record<Evidence, { name: string; hint: string }> = 
   debatida: { name: "Tema debatido", hint: "A ideia é popular, mas a ciência discute os resultados." },
 };
 
-export type FigureKey = "sleep-cycles" | "caffeine" | "light-clock" | "forgetting" | "spacing" | "interleaving" | "memory-types" | "prediction";
+export type FigureKey = "sleep-cycles" | "caffeine" | "light-clock" | "forgetting" | "spacing" | "interleaving" | "memory-types" | "prediction" | "focus-blocks" | "habit-curve" | "urge-wave";
 
 export interface Guide {
   id: string;

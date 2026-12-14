@@ -192,6 +192,55 @@ function Prediction() {
   );
 }
 
+function FocusBlocks() {
+  const row = (y0: number, segs: [number, number, boolean][], label: string) => (
+    <g>
+      <text x="2" y={y0 - 12} {...T}>{label}</text>
+      {segs.map(([a, b, f], i) => <rect key={i} x={14 + a * 3} y={y0 - 6} width={(b - a) * 3 - 2} height="22" rx="6" fill={f ? "var(--sage)" : "var(--muted)"} opacity={f ? 1 : 0.4} />)}
+    </g>
+  );
+  return (
+    <Frame h={130} label="Ilustração: uma hora com trocas de tarefa contra uma hora com um bloco protegido" caption="Cada troca tem um custo de retomada. Menos trocas deixam mais minutos de foco de verdade (ilustração).">
+      {row(42, [[0, 8, true], [8, 12, false], [12, 18, true], [18, 24, false], [24, 30, true], [30, 36, false], [36, 41, true], [41, 47, false], [47, 53, true], [53, 60, false]].map(([a, b, f]) => [a as number, b as number, f as boolean]) as [number, number, boolean][], "Picotado: mensagens e abas")}
+      {row(98, [[0, 50, true], [50, 54, false], [54, 60, true]], "Com um bloco protegido")}
+    </Frame>
+  );
+}
+
+function HabitCurve() {
+  const x = (d: number) => 40 + (d / 120) * 266;
+  const y = (v: number) => 20 + (1 - v) * 90;
+  const f = (d: number) => 1 - Math.exp(-d / 32);
+  const d1 = Array.from({ length: 49 }, (_, i) => `${i ? "L" : "M"}${x(i * 2.5).toFixed(1)} ${y(f(i * 2.5)).toFixed(1)}`).join(" ");
+  return (
+    <Frame label="Ilustração: o automatismo cresce rápido no início e depois estabiliza" caption="Baseado em Lally e colegas (2009): o tempo para estabilizar variou de 18 a 254 dias (mediana de 66). Faltar um dia não quebrou o processo.">
+      {[0, 0.5, 1].map((t) => <line key={t} x1="38" x2="308" y1={y(t)} y2={y(t)} stroke="var(--line)" strokeWidth="0.6" />)}
+      <path d={d1} fill="none" stroke="var(--sage)" strokeWidth="2.2" strokeLinecap="round" />
+      <circle cx={x(45)} cy={y(f(45) - 0.06)} r="3.6" fill="var(--muted)" />
+      <text x={x(45) + 6} y={y(f(45) - 0.06) + 14} {...T}>um dia perdido</text>
+      <text x="2" y={y(1) + 3} {...T}>automático</text>
+      <text x="2" y={y(0) + 3} {...T}>esforço</text>
+      {[0, 30, 66, 120].map((d) => <text key={d} x={x(d)} y="136" {...T} textAnchor="middle">{d === 0 ? "dia 0" : d === 66 ? "~66" : `${d}`}</text>)}
+    </Frame>
+  );
+}
+
+function UrgeWave() {
+  const x = (m: number) => 22 + (m / 20) * 286;
+  const y = (v: number) => 20 + (1 - v) * 90;
+  const f = (m: number) => Math.exp(-Math.pow((m - 7) / 4.6, 2) * (m < 7 ? 1 : 0.5));
+  const d = Array.from({ length: 41 }, (_, i) => `${i ? "L" : "M"}${x(i * 0.5).toFixed(1)} ${y(f(i * 0.5)).toFixed(1)}`).join(" ");
+  return (
+    <Frame label="Ilustração: a vontade sobe, chega a um pico e passa se não for alimentada" caption="Ilustração da técnica de “surfar a onda” (Bowen e Marlatt, 2009). O tempo varia de pessoa e situação; aqui são só alguns minutos.">
+      <path d={d} fill="none" stroke="var(--sage)" strokeWidth="2.4" strokeLinecap="round" />
+      <text x={x(7)} y={y(1) - 6} {...T} textAnchor="middle">pico</text>
+      <text x={x(1)} y="132" {...T} textAnchor="middle">sobe</text>
+      <text x={x(16)} y="132" {...T} textAnchor="middle">passa</text>
+      <text x="2" y={y(0.5)} {...T}>vontade</text>
+    </Frame>
+  );
+}
+
 export function GuideFigure({ k }: { k: FigureKey }) {
   switch (k) {
     case "sleep-cycles": return <SleepCycles />;
@@ -202,5 +251,8 @@ export function GuideFigure({ k }: { k: FigureKey }) {
     case "interleaving": return <Interleaving />;
     case "memory-types": return <MemoryTypes />;
     case "prediction": return <Prediction />;
+    case "focus-blocks": return <FocusBlocks />;
+    case "habit-curve": return <HabitCurve />;
+    case "urge-wave": return <UrgeWave />;
   }
 }

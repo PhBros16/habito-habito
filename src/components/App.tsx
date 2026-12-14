@@ -142,6 +142,17 @@ function Main() {
   const [moodOpen, setMoodOpen] = useState(false);
   const [tab, setTab] = useState<Tab>("today");
   const [tabDir, setTabDir] = useState(1);
+  const [guideReq, setGuideReq] = useState<{ id: string; n: number } | null>(null);
+  const changeTab = (t: Tab) => {
+    if (t === tab) return;
+    setTabDir(TAB_ORDER.indexOf(t) > TAB_ORDER.indexOf(tab) ? 1 : -1);
+    setTab(t);
+    window.scrollTo({ top: 0 });
+  };
+  const readAbout = (id: string) => {
+    setGuideReq((r) => ({ id, n: (r?.n ?? 0) + 1 }));
+    changeTab("learn");
+  };
   const [tryKey, setTryKey] = useState<string | null>(null);
   const [tryDays, setTryDays] = useState(0);
   const [evolutionOpen, setEvolutionOpen] = useState(false);
@@ -673,6 +684,9 @@ function Main() {
                     {o.label}
                   </button>
                 ))}
+                <button type="button" onClick={() => readAbout("habitos-na-pratica")} className="rounded-full px-3.5 py-2 text-[13px] underline underline-offset-4">
+                  Ler: o que fazer quando falha
+                </button>
                 <button
                   type="button"
                   onClick={() => updateSettings({ obstacleSeen: { ...settings.obstacleSeen, [stuck.habit.id]: today } })}
@@ -702,13 +716,14 @@ function Main() {
               <p className="mt-1 text-sm leading-snug text-muted">
                 {again.habit.name} ficou de fora ontem, depois de {again.run} dias seguidos. Pesquisas mostram que um dia perdido pesa pouco; o que pesa é perder dois. Hoje o mínimo já basta.
               </p>
-              <button
-                type="button"
-                onClick={() => hideNudge(`nm2:${again.habit.id}`)}
-                className="mt-3 rounded-full border border-line px-4 py-2 text-sm text-muted"
-              >
-                Entendi
-              </button>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <button type="button" onClick={() => hideNudge(`nm2:${again.habit.id}`)} className="rounded-full border border-line px-4 py-2 text-sm text-muted">
+                  Entendi
+                </button>
+                <button type="button" onClick={() => readAbout("habitos-na-pratica")} className="px-3 py-2 text-sm underline underline-offset-4">
+                  Ler sobre isso
+                </button>
+              </div>
             </div>
           </motion.div>
         )}
@@ -883,6 +898,8 @@ function Main() {
 
       {tab === "learn" && (
         <LearnPage
+          key={guideReq?.n ?? 0}
+          initialOpenId={guideReq?.id ?? null}
           onTry={(key, days) => {
             setTryKey(key);
             setTryDays(days ?? 0);
@@ -934,12 +951,7 @@ function Main() {
         onConfirm={() => removing && removeHabit(removing.id)}
         onClose={() => setRemoving(null)}
       />
-      <BottomNav tab={tab} onChange={(t) => {
-        if (t === tab) return;
-        setTabDir(TAB_ORDER.indexOf(t) > TAB_ORDER.indexOf(tab) ? 1 : -1);
-        setTab(t);
-        window.scrollTo({ top: 0 });
-      }} />
+      <BottomNav tab={tab} onChange={changeTab} />
       <Celebration show={celebrate !== null} phrase={celebrate ?? ""} />
       <HabitDetailSheet id={detailId} today={today} onClose={() => setDetailId(null)} />
       <DiarySheet open={diaryOpen} onClose={() => setDiaryOpen(false)} />

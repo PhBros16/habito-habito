@@ -14,6 +14,7 @@ export const DEEP: Record<string, NonNullable<Guide["deep"]>> = {
     },
     {
       heading: "Por que a cafeína engana",
+      example: "Dorme mal e toma café às 17h? Teste uma semana cortando a cafeína depois das 14h e compare como você adormece.",
       figure: "caffeine",
       text: [
         "A cafeína bloqueia receptores de adenosina, uma substância que vai se acumulando enquanto você está acordado e aumenta a pressão para dormir. Ela não elimina o cansaço: só adia o sinal.",
@@ -137,9 +138,196 @@ export const DEEP: Record<string, NonNullable<Guide["deep"]>> = {
       example: "Escolha uma pergunta sua (“por que o céu é azul?”), estude 10 minutos e conte a resposta a alguém. Registrar o que avançou no fim já conta como progresso.",
     },
   ],
+  "foco-e-trocas": [
+    {
+      heading: "O custo escondido de cada troca",
+      figure: "focus-blocks",
+      text: [
+        "Trocar de tarefa não é de graça: parte da atenção fica presa na tarefa anterior, e retomar o fio leva tempo. Pesquisas sobre interrupções no trabalho mostram perda de ritmo e mais estresse depois delas.",
+        "A saída não é nunca ser interrompido, e sim proteger um bloco por vez e deixar as respostas para um horário combinado.",
+      ],
+      example: "Escolha um bloco de 25 minutos, ponha o celular em outro cômodo e anote numa linha “onde parei” antes de qualquer pausa. Ao voltar, essa linha economiza o recomeço.",
+    },
+  ],
+  procrastinacao: [
+    {
+      heading: "Reduza o primeiro passo",
+      text: [
+        "Procrastinar costuma ser fuga de um desconforto, não preguiça. Planos do tipo “se acontecer X, faço Y” (Gollwitzer e Sheeran, 2006) ajudam a começar, com efeito de médio a grande nas análises.",
+      ],
+      example: "Em vez de “escrever o relatório”, decida: “Quando eu sentar à mesa, abro o arquivo e escrevo só o título e uma frase.” Começar costuma puxar o resto.",
+    },
+  ],
+  "redes-sociais": [
+    {
+      heading: "Medir antes de mudar",
+      text: [
+        "A maioria das pessoas erra a estimativa do próprio tempo de tela. Olhar o relatório do aparelho por alguns dias já mostra onde está o peso, sem precisar de culpa.",
+      ],
+      example: "Veja o tempo da semana passada, escolha o app que mais pesa e fixe um limite 20% menor, não um corte total. Ajuste depois de uma semana.",
+    },
+  ],
+  meditacao: [
+    {
+      heading: "Voltar é a prática",
+      text: [
+        "Na meditação de atenção plena, perceber que a mente foi embora e voltar com gentileza é o exercício, não um erro. Os efeitos observados em estudos são de pequenos a moderados e variam com o tipo de prática.",
+      ],
+      example: "Cinco minutos, sentado, atenção na respiração. Cada vez que notar um pensamento, pense “pensando” e volte ao ar entrando e saindo. Contar vezes que voltou é ponto, não falha.",
+    },
+  ],
+  "habitos-na-pratica": [
+    {
+      heading: "A curva real de um hábito",
+      figure: "habit-curve",
+      text: [
+        "No estudo de Lally e colegas (2009), 96 pessoas acompanharam um novo comportamento diário. O automatismo cresceu rápido no começo e depois estabilizou, num prazo que foi de 18 a 254 dias. A famosa regra dos 21 dias não vem de pesquisa.",
+        "Faltar a um dia isolado não atrapalhou o processo de forma relevante. O que pesa é abandonar de vez.",
+      ],
+      example: "Ao falhar, a regra é “nunca duas vezes”: volte amanhã, com o tamanho mínimo do hábito.",
+    },
+  ],
+  "piloto-automatico": [
+    {
+      heading: "Observar antes de mudar",
+      text: [
+        "Boa parte do dia roda no automático, disparada por contexto. Para mudar uma rotina, primeiro enxergue o gatilho. Só depois escolha um ponto onde encaixar uma pausa ou um detalhe diferente.",
+      ],
+      example: "Pegar o celular assim que acorda? Por três dias, anote a hora e o que você sentiu. Depois deixe o carregador fora do alcance da cama.",
+    },
+  ],
+  dopamina: [
+    {
+      heading: "Atrito a seu favor",
+      text: [
+        "A dopamina está mais ligada a querer e buscar do que a prazer, e os divulgação popular exagera o que se sabe. A parte útil e bem apoiada é prática: o que está à mão e é fácil tende a ser feito.",
+      ],
+      example: "Deixe o violão no suporte da sala e o jogo no fundo do armário. Dificultar um pouco o que distrai e facilitar o que você quer fazer muda o dia sem depender de força de vontade.",
+    },
+  ],
+  "recompensar-processo": [
+    {
+      heading: "Comemore o que está no seu controle",
+      text: [
+        "Recompensar o resultado (peso, nota) depende de fatores fora do seu alcance. Recompensar o processo (fui treinar, abri o livro) reforça justamente o comportamento que você quer repetir.",
+      ],
+      example: "Terminou o treino? Feche o app com um pequeno gesto de “feito”, como respirar fundo ou marcar no Enso. Comemorar na hora ajuda mais do que comemorar no fim do mês.",
+    },
+  ],
+  impulsos: [
+    {
+      heading: "Surfar a onda",
+      figure: "urge-wave",
+      text: [
+        "Vontades fortes costumam subir, chegar a um pico e baixar, em geral sem que você precise agir. A prática de atenção plena para impulsos (Bowen e Marlatt, 2009) propõe observá-las, em vez de brigar ou ceder de imediato.",
+        "Isso não funciona como mágica nem para todo mundo. Combine com afastar a tentação e com um plano “se-então”.",
+      ],
+      example: "Bateu a vontade? Ponha um alarme de 10 minutos, respire e descreva a sensação (“aperto no peito, vontade de pegar o celular”). Se passar, anote.",
+    },
+  ],
+  "excelencia-e-trivial": [
+    {
+      heading: "Um detalhe de cada vez",
+      text: [
+        "Quem evolui muito em uma habilidade costuma praticar detalhes específicos, com feedback, pouco além do conforto. A pesquisa de prática deliberada (Ericsson) enfatiza foco e correção, não só horas.",
+      ],
+      example: "Quer melhorar a escrita? Escolha um detalhe (frases mais curtas), escreva 10 linhas por dia e peça a alguém um comentário só sobre isso.",
+    },
+  ],
+  "emocoes-e-amigdala": [
+    {
+      heading: "Nomear antes de reagir",
+      text: [
+        "Dar nome ao que se sente (“é ansiedade”) tende a diminuir a intensidade da emoção em estudos de laboratório (Lieberman e colegas, 2007). Respirar devagar, com expiração um pouco mais longa, ajuda o corpo a desacelerar.",
+      ],
+      example: "Antes de responder aquela mensagem, pare, diga em voz baixa o que sente e faça cinco respirações lentas, soltando o ar mais devagar do que puxou.",
+    },
+  ],
+  "lentes-e-reavaliacao": [
+    {
+      heading: "Outra leitura da mesma cena",
+      text: [
+        "Reavaliar é trocar a interpretação de uma situação para mudar como você se sente. É uma das estratégias mais estudadas de regulação emocional, com efeito de pequeno a moderado.",
+      ],
+      example: "Seu chefe respondeu seco? Escreva a leitura automática (“está bravo comigo”) e mais duas possíveis (“está sem tempo”, “estava no celular”). Escolha agir pela mais útil.",
+    },
+  ],
+  autodistanciamento: [
+    {
+      heading: "Falar consigo como com um amigo",
+      text: [
+        "Falar consigo mesmo em terceira pessoa ou pelo nome tende a trazer distância emocional, o que ajuda a pensar com mais calma (Kross e colegas). Os efeitos são em geral pequenos a moderados.",
+      ],
+      example: "Em vez de “o que eu faço?”, pergunte pelo seu nome: “(seu nome), o que você diria a um amigo nessa situação?”. Escreva a resposta em duas linhas.",
+    },
+  ],
+  gratidao: [
+    {
+      heading: "Pouco e específico",
+      text: [
+        "Listar coisas boas pode melhorar o humor, mas com efeito de pequeno a moderado. Menos vezes e com detalhe tende a render mais do que listas diárias mecânicas.",
+      ],
+      example: "Uma vez por semana, escreva três coisas boas e por que aconteceram. Detalhe um momento, em vez de repetir “saúde e família”.",
+    },
+  ],
+  "decidir-e-desistir": [
+    {
+      heading: "Decidir com critério de saída",
+      text: [
+        "Sem critério definido antes, a decisão de continuar ou parar fica refém do humor do dia. Definir de antemão o que significa “não deu certo” protege você de insistir por teimosia ou de largar por cansaço.",
+      ],
+      example: "Ao começar um curso, escreva: “Se em 4 semanas eu não tiver feito 3 aulas por semana, reviso o plano.” Na data, pergunte: “Se eu começasse hoje, continuaria?”",
+    },
+  ],
+  "pensar-melhor": [
+    {
+      heading: "Nomear o viés",
+      text: [
+        "Vieses como o de confirmação (procurar o que concorda com você) são comuns, e treino ajuda um pouco, sem eliminá-los. Perguntas simples reduzem erros: “o que me faria mudar de ideia?”",
+      ],
+      example: "Antes de uma compra grande, escreva o motivo contra. Se ele ainda convence, siga em frente; se não, você acabou de poupar dinheiro.",
+    },
+  ],
+  marshmallow: [
+    {
+      heading: "Espera é contexto, não destino",
+      text: [
+        "A versão famosa sugere que esperar aos 4 anos prediz o futuro. A reanálise (Watts e colegas, 2018), com amostra maior e mais diversa, mostrou associação bem menor, que diminuiu ao considerar família e contexto.",
+      ],
+      example: "Em vez de “tenho pouca força de vontade”, mude a situação: deixe o doce fora de casa e a recompensa maior visível, como a foto da viagem.",
+    },
+  ],
+  "genes-e-hab": [
+    {
+      heading: "Interesse se constrói",
+      text: [
+        "Aptidão ajuda, mas interesse e habilidade também se desenvolvem com exposição e prática. Ninguém precisa já ser bom no que quer aprender para valer a pena começar.",
+      ],
+      example: "Nunca gostou de correr? Faça 10 minutos alternando andar e correr, com música sua, por duas semanas. Avalie depois, e não antes.",
+    },
+  ],
+  "voce-daqui-a-dez-anos": [
+    {
+      heading: "A carta que vira ação",
+      text: [
+        "Sentir o “eu do futuro” mais próximo está associado a escolhas mais cuidadosas com dinheiro e saúde (Hershfield). A carta só ajuda se terminar em um passo pequeno e para quando.",
+      ],
+      example: "Escreva cinco linhas ao eu de daqui a 10 anos e termine com um hábito de 2 minutos que ele agradeceria, com dia e hora marcados.",
+    },
+  ],
+  ambiente: [
+    {
+      heading: "Facilite o que você quer, dificulte o que não quer",
+      text: [
+        "O comportamento depende muito do contexto: o que está à vista e a poucos passos costuma ser feito. Mudar o ambiente é mais confiável do que contar com disciplina em dia ruim.",
+      ],
+      example: "Quer ler mais? Deixe o livro no travesseiro. Quer menos celular na cama? Carregue-o na sala. Cada passo a menos até o hábito e cada passo a mais até a distração contam.",
+    },
+  ],
   "luz-e-movimento": [
     {
       heading: "A luz como relógio",
+      example: "Tome o café da manhã perto de uma janela ou na varanda. Dez minutos de luz cedo já contam como o primeiro hábito do dia.",
       figure: "light-clock",
       text: [
         "Células especiais da retina enviam ao cérebro a informação de quanta luz existe lá fora, e é isso que ajusta o relógio biológico a cada dia. Luz forte de manhã adianta o relógio; luz forte à noite o atrasa.",

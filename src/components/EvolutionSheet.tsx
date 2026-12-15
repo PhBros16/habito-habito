@@ -9,6 +9,7 @@ import { longDate } from "@/lib/dates";
 import { AUTOMATIC_MEDIAN, MILESTONE_TEXT, evolution, type Evolution } from "@/lib/evolution";
 import { MOOD_LABEL } from "@/lib/checkin";
 import type { Mood } from "@/lib/types";
+import { dias, faltam } from "@/lib/plural";
 
 export function useEvolution(today: string): Evolution {
   const { habits, getValue, getCheckin, isPaused } = useHabits();
@@ -115,7 +116,7 @@ export function EvolutionBody({ today }: { today: string }) {
           <p className="font-display text-lg leading-snug">{headline(e)}</p>
           {e.next && (
             <p className="mt-2 text-[13px] text-muted">
-              Próximo marco: {e.next.days} dias (faltam {e.next.remaining}).
+              Próximo marco: {dias(e.next.days)} ({faltam(e.next.remaining)}).
             </p>
           )}
         </div>

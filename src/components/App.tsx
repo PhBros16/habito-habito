@@ -50,6 +50,7 @@ import { CheckIn } from "./CheckIn";
 import { isLowDay } from "@/lib/checkin";
 import { ChartIcon, LeafIcon, PlusIcon, SlidersIcon, WaveIcon } from "./icons";
 import { APP_NAME } from "@/lib/brand";
+import { dias } from "@/lib/plural";
 
 const TAB_ORDER: Tab[] = ["today", "week", "evolution", "learn"];
 /** Troca de aba: a página sai rápido para um lado e a nova entra suave vindo do outro. */
@@ -667,7 +668,7 @@ function Main() {
             <div className="mt-5 rounded-3xl border border-line p-4">
               <p className="font-display text-lg">{stuck.habit.name} travou?</p>
               <p className="mt-1 text-sm leading-snug text-muted">
-                Faz {stuck.days} dias que ele não acontece. Sem julgamento: o que costuma atrapalhar? Cada resposta tem um ajuste pequeno.
+                Faz {dias(stuck.days)} que ele não acontece. Sem julgamento: o que costuma atrapalhar? Cada resposta tem um ajuste pequeno.
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {OBSTACLES.map((o) => (
@@ -714,7 +715,7 @@ function Main() {
             <div className="mt-5 rounded-3xl border border-line p-4">
               <p className="font-display text-lg">Um dia de folga não quebra nada</p>
               <p className="mt-1 text-sm leading-snug text-muted">
-                {again.habit.name} ficou de fora ontem, depois de {again.run} dias seguidos. Pesquisas mostram que um dia perdido pesa pouco; o que pesa é perder dois. Hoje o mínimo já basta.
+                {again.habit.name} ficou de fora ontem, depois de {again.run === 1 ? "1 dia seguido" : `${again.run} dias seguidos`}. Pesquisas mostram que um dia perdido pesa pouco; o que pesa é perder dois. Hoje o mínimo já basta.
               </p>
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <button type="button" onClick={() => hideNudge(`nm2:${again.habit.id}`)} className="rounded-full border border-line px-4 py-2 text-sm text-muted">
@@ -1044,6 +1045,7 @@ function IconButton({
     <motion.button
       type="button"
       aria-label={label}
+      title={label}
       aria-pressed={active}
       whileTap={{ scale: 0.88 }}
       onClick={onClick}

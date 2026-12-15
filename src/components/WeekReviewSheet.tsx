@@ -10,6 +10,7 @@ import { weekReview, type WeekReview } from "@/lib/stats";
 import { MOOD_LABEL } from "@/lib/checkin";
 import { longDate, parseKey } from "@/lib/dates";
 import type { Mood } from "@/lib/types";
+import { dias } from "@/lib/plural";
 
 const LETTERS = ["S", "T", "Q", "Q", "S", "S", "D"]; // semana de segunda a domingo
 const pct = (n: number) => Math.round(n * 100);
@@ -83,7 +84,7 @@ function Body({ weekStart }: { weekStart: string }) {
         <p className="text-sm text-muted">{rangeLabel(r.start, r.end)}</p>
         <p className="mt-2 flex items-baseline gap-2">
           <AnimatedNumber value={r.keptDays} className="font-display text-6xl leading-none" />
-          <span className="font-display text-2xl text-muted">de {r.activeDays} dias</span>
+          <span className="font-display text-2xl text-muted">de {dias(r.activeDays)}</span>
         </p>
         <p className="mt-1 text-sm text-muted">
           com ao menos um hábito feito

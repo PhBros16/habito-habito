@@ -20,6 +20,7 @@ import {
 } from "@/lib/moodcal";
 import { dayPhrase, monthPhrase, type MonthKind } from "@/lib/moodPhrases";
 import { levelOf, type Energy, type Mood } from "@/lib/types";
+import { dias } from "@/lib/plural";
 
 const WEEK = ["D", "S", "T", "Q", "Q", "S", "S"];
 
@@ -491,7 +492,7 @@ function YearView({
                   );
                 })}
               </div>
-              <p className="mt-1.5 text-[11px] tabular-nums text-muted">{s.logged ? `${s.logged} dias` : "–"}</p>
+              <p className="mt-1.5 text-[11px] tabular-nums text-muted">{s.logged ? dias(s.logged) : "–"}</p>
             </motion.button>
           );
         })}

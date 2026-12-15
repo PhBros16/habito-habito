@@ -11,6 +11,7 @@ import { addDays, dateKey, lastDays, longDate } from "@/lib/dates";
 import { levelOf } from "@/lib/types";
 import { overview } from "@/lib/stats";
 import { GARDEN_LEVELS, STAGE_DAYS, STAGE_NAMES, gardenLevel, gardenPlants, type Plant } from "@/lib/garden";
+import { dias } from "@/lib/plural";
 
 /** Dados do jardim a partir dos hábitos (compartilhado entre o cartão da home e a sheet). */
 export function useGarden(today: string) {
@@ -283,7 +284,7 @@ function Body({ today }: { today: string }) {
         <ul className="mt-2 space-y-1 text-[12px] text-muted">
           {GARDEN_LEVELS.slice(1).map((l, i) => (
             <li key={l.name} style={{ opacity: level.index >= i + 1 ? 1 : 0.5 }}>
-              {level.index >= i + 1 ? "●" : "○"} {l.name} ({l.at} dias): {l.unlock}
+              {level.index >= i + 1 ? "●" : "○"} {l.name} ({dias(l.at)}): {l.unlock}
             </li>
           ))}
         </ul>
@@ -325,7 +326,7 @@ function Body({ today }: { today: string }) {
                 {p.days} {p.days === 1 ? "dia feito" : "dias feitos"}
                 {next !== undefined && ` · faltam ${next - p.days} para ${STAGE_NAMES[p.stage + 1].toLowerCase()}`}
                 {p.paused && " · em pausa, dormindo tranquila"}
-                {p.resting && p.daysSince !== null && ` · descansando há ${p.daysSince} dias`}
+                {p.resting && p.daysSince !== null && ` · descansando há ${dias(p.daysSince)}`}
                 {p.doneToday && " · regada hoje"}
               </p>
               </button>

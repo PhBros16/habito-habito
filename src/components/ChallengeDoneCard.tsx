@@ -6,6 +6,7 @@ import { CHALLENGE_PRESETS, type ChallengeStatus } from "@/lib/challenge";
 import { useFeedback } from "@/lib/useFeedback";
 import { useHabits } from "@/lib/store";
 import type { Habit } from "@/lib/types";
+import { dias } from "@/lib/plural";
 
 /** Mini meta cumprida: continuar como meta diária sem prazo ou começar um novo desafio. */
 export function ChallengeDoneCard({ habit, status, today }: { habit: Habit; status: ChallengeStatus; today: string }) {
@@ -23,7 +24,7 @@ export function ChallengeDoneCard({ habit, status, today }: { habit: Habit; stat
       <div>
         <p className="text-[12px] uppercase tracking-wide text-muted">Desafio concluído</p>
         <h2 className="font-display text-xl leading-tight">
-          {habit.emoji ?? "🌿"} {habit.name}: {status.days} dias cumpridos
+          {habit.emoji ?? "🌿"} {habit.name}: {dias(status.days)} cumpridos
         </h2>
         <p className="mt-1 text-[13px] text-muted">Você provou que consegue. O que vem agora?</p>
       </div>

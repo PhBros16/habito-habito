@@ -166,3 +166,4 @@ O Aprender tem uma gravura animada por guia (`GuideArt`).
 ## Aprender: trilha e áudio
 - **Trilha ideal**: 29 guias em 6 etapas (do corpo à visão de longo prazo), com progresso e “comece por aqui”.
 - **Ouvir o guia**: narração em pt-BR com a voz do aparelho (Web Speech), pausa/continua, velocidades 1x/1.15x/1.3x/0.9x. Tudo local, sem serviço externo.
+- **Aprofundar + Na prática**: os 29 guias têm seções curtas, exemplos concretos e 11 gravuras em SVG. Há quiz “Para fixar”, escolha de voz e destaque do bloco que está sendo narrado.

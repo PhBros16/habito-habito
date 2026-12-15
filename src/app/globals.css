@@ -172,3 +172,13 @@ body {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* Realce do bloco que está sendo narrado (Aprender → Ouvir o guia) */
+[data-narr] {
+  transition: background-color 0.35s ease, box-shadow 0.35s ease;
+  border-radius: 14px;
+}
+[data-narr][data-on="true"] {
+  background-color: color-mix(in srgb, var(--sage) 14%, transparent);
+  box-shadow: -4px 0 0 var(--sage), 4px 0 0 color-mix(in srgb, var(--sage) 14%, transparent);
+}

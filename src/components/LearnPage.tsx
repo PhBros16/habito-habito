@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Sheet } from "./Sheet";
 import { useHabits } from "@/lib/store";
@@ -8,7 +8,7 @@ import { GUIDES } from "@/lib/guides-data";
 import { EVIDENCE_LABEL, GUIDE_CATEGORIES, type Evidence, type Guide, type GuideCategory } from "@/lib/guides";
 import { TEMPLATES } from "@/lib/templates";
 import { trailProgress } from "@/lib/trail";
-import { getNoVoices, getPtVoices, guideScript, narrationMinutes, narrationSupported, savedVoice, subscribeVoices, useNarration } from "@/lib/narrate";
+import { getNoVoices, getPtVoices, guideScriptBlocks, narrationMinutes, narrationSupported, savedVoice, subscribeVoices, useNarration } from "@/lib/narrate";
 import { DAY_NAMES, WEEK_ORDER, addToDay, emptyPlanner } from "@/lib/planner";
 import { GuideArt } from "./GuideArt";
 import { GuideFigure } from "./GuideFigure";
@@ -227,6 +227,7 @@ function GuideSheet({
           <Listen guide={g} />
 
           <p
+            data-narr="tldr"
             className="font-display rounded-3xl p-4 text-[1.15rem] leading-snug"
             style={{ background: "color-mix(in srgb, var(--sage) 12%, transparent)" }}
           >
@@ -237,11 +238,11 @@ function GuideSheet({
             <h3 className="text-sm text-muted">O que a ciência mostra</h3>
             {g.science.map((p, i) =>
               typeof p === "string" ? (
-                <p key={i} className="text-[15px] leading-relaxed">
+                <p key={i} data-narr={`sci-${i}`} className="text-[15px] leading-relaxed">
                   {p}
                 </p>
               ) : (
-                <div key={i} className="flex flex-col gap-1">
+                <div key={i} data-narr={`sci-${i}`} className="flex flex-col gap-1">
                   <h4 className="font-display text-[1.05rem] leading-snug">{p.heading}</h4>
                   <p className="text-[15px] leading-relaxed">{p.text}</p>
                 </div>
@@ -252,8 +253,8 @@ function GuideSheet({
           {g.deep && (
             <section className="flex flex-col gap-5" aria-label="Aprofundar">
               <h3 className="text-sm text-muted">Aprofundar</h3>
-              {g.deep.map((d) => (
-                <div key={d.heading} className="flex flex-col gap-2">
+              {g.deep.map((d, di) => (
+                <div key={d.heading} data-narr={`deep-${di}`} className="flex flex-col gap-2">
                   <h4 className="font-display text-[1.15rem] leading-snug">{d.heading}</h4>
                   {d.figure && <GuideFigure k={d.figure} />}
                   {d.text.map((t, i) => (
@@ -273,7 +274,7 @@ function GuideSheet({
           )}
 
           {g.myth && (
-            <section className="flex flex-col gap-2 rounded-3xl border border-line p-4">
+            <section data-narr="myth" className="flex flex-col gap-2 rounded-3xl border border-line p-4">
               <p className="text-[12px] uppercase tracking-wide text-muted">Se diz por aí</p>
               <p className="text-[15px] italic leading-snug">{g.myth.claim}</p>
               <p className="mt-1 text-[12px] uppercase tracking-wide text-muted">O que se sabe</p>
@@ -285,7 +286,7 @@ function GuideSheet({
             <h3 className="text-sm text-muted">Como aplicar</h3>
             <ol className="flex flex-col gap-3.5">
               {g.steps.map((s, i) => (
-                <li key={s.title} className="flex gap-3">
+                <li key={s.title} data-narr={`step-${i}`} className="flex gap-3">
                   <span
                     className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-[12px] font-medium"
                     style={{ background: "color-mix(in srgb, var(--sage) 18%, transparent)" }}
@@ -314,8 +315,8 @@ function GuideSheet({
           <section className="flex flex-col gap-2">
             <h3 className="text-sm text-muted">Cuidados e limites</h3>
             <ul className="flex flex-col gap-2">
-              {g.limits.map((l) => (
-                <li key={l} className="flex gap-2.5 text-[14px] leading-relaxed text-muted">
+              {g.limits.map((l, li) => (
+                <li key={l} data-narr={`limit-${li}`} className="flex gap-2.5 text-[14px] leading-relaxed text-muted">
                   <span aria-hidden>•</span>
                   <span>{l}</span>
                 </li>
@@ -509,8 +510,20 @@ function TrailCard({ trail, read, onOpen }: { trail: ReturnType<typeof trailProg
 
 /** Ouvir o guia: voz do aparelho, com play/pausa, velocidade e progresso. Some se o aparelho não tiver voz. */
 function Listen({ guide }: { guide: Guide }) {
-  const chunks = useMemo(() => guideScript(guide), [guide]);
+  const script = useMemo(() => guideScriptBlocks(guide), [guide]);
+  const chunks = useMemo(() => script.map((c) => c.text), [script]);
   const n = useNarration(chunks, guide.id, guide.title);
+  const block = script[n.index]?.block ?? null;
+  useEffect(() => {
+    const all = document.querySelectorAll<HTMLElement>("[data-narr]");
+    all.forEach((el) => el.setAttribute("data-on", n.status !== "idle" && el.dataset.narr === block ? "true" : "false"));
+    if (n.status === "playing" && block) {
+      const el = document.querySelector<HTMLElement>(`[data-narr="${block}"]`);
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el?.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
+    }
+    return () => all.forEach((el) => el.setAttribute("data-on", "false"));
+  }, [block, n.status]);
   const voices = useSyncExternalStore(subscribeVoices, getPtVoices, getNoVoices);
   const [picked, setPicked] = useState(() => savedVoice());
   const current = voices.find((v) => v.voiceURI === picked)?.voiceURI ?? voices[0]?.voiceURI ?? "";

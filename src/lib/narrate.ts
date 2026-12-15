@@ -22,23 +22,36 @@ export function chunkText(text: string, max = 220): string[] {
 
 const stop = (t: string) => (/[.!?]$/.test(t.trim()) ? t.trim() : t.trim() + ".");
 
-/** O roteiro falado do guia, na mesma ordem em que ele é lido na tela. */
-export function guideScript(g: Guide): string[] {
-  const parts: string[] = [`${stop(g.title)} ${stop(g.tldr)}`, "O que a ciência mostra."];
-  for (const p of g.science) parts.push(typeof p === "string" ? p : `${stop(p.heading)} ${p.text}`);
+export interface ScriptChunk {
+  text: string;
+  /** Bloco da tela de onde o trecho vem (data-narr), para destacar enquanto fala. */
+  block: string | null;
+}
+
+/** O roteiro falado do guia, na mesma ordem em que ele é lido na tela, com o bloco de origem de cada trecho. */
+export function guideScriptBlocks(g: Guide): ScriptChunk[] {
+  const parts: { t: string; b: string | null }[] = [{ t: `${stop(g.title)} ${stop(g.tldr)}`, b: "tldr" }];
+  parts.push({ t: "O que a ciência mostra.", b: "sci-0" });
+  g.science.forEach((p, i) => parts.push({ t: typeof p === "string" ? p : `${stop(p.heading)} ${p.text}`, b: `sci-${i}` }));
   if (g.deep?.length) {
-    parts.push("Aprofundando.");
-    for (const d of g.deep) parts.push(`${stop(d.heading)} ${d.text.join(" ")}${d.example ? ` Na prática: ${d.example}` : ""}`);
+    parts.push({ t: "Aprofundando.", b: "deep-0" });
+    g.deep.forEach((d, i) =>
+      parts.push({ t: `${stop(d.heading)} ${d.text.join(" ")}${d.example ? ` Na prática: ${d.example}` : ""}`, b: `deep-${i}` }),
+    );
   }
-  if (g.myth) parts.push(`Uma crença comum: ${stop(g.myth.claim)} O que se sabe de fato: ${g.myth.truth}`);
-  parts.push("Como aplicar.");
-  g.steps.forEach((s, i) => parts.push(`Passo ${i + 1}. ${stop(s.title)} ${s.text}`));
+  if (g.myth) parts.push({ t: `Uma crença comum: ${stop(g.myth.claim)} O que se sabe de fato: ${g.myth.truth}`, b: "myth" });
+  parts.push({ t: "Como aplicar.", b: "step-0" });
+  g.steps.forEach((s, i) => parts.push({ t: `Passo ${i + 1}. ${stop(s.title)} ${s.text}`, b: `step-${i}` }));
   if (g.limits.length) {
-    parts.push("Cuidados e limites.");
-    g.limits.forEach((l) => parts.push(l));
+    parts.push({ t: "Cuidados e limites.", b: "limit-0" });
+    g.limits.forEach((l, i) => parts.push({ t: l, b: `limit-${i}` }));
   }
-  parts.push("Fim do guia. Para fixar, escolha um passo e teste por uma semana.");
-  return parts.flatMap((p) => chunkText(p));
+  parts.push({ t: "Fim do guia. Para fixar, escolha um passo e teste por uma semana.", b: null });
+  return parts.flatMap((p) => chunkText(p.t).map((text) => ({ text, block: p.b })));
+}
+
+export function guideScript(g: Guide): string[] {
+  return guideScriptBlocks(g).map((c) => c.text);
 }
 
 export const NARRATION_RATES = [1, 1.15, 1.3, 0.9] as const;

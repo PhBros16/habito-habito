@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { speakEnso } from "@/lib/speak";
+import { SpeakEnsoButton } from "./SpeakEnsoButton";
 import { EnsoMark } from "./EnsoMark";
 import { Sheet } from "./Sheet";
 import { APP_NAME, APP_TAGLINE } from "@/lib/brand";
@@ -144,12 +144,8 @@ export function AboutSheet({ open, onClose }: { open: boolean; onClose: () => vo
           <p className="font-display text-3xl">{APP_NAME}</p>
           <p className="text-sm text-muted">{APP_TAGLINE}</p>
           <div className="mt-1 flex gap-2">
-            <button type="button" onClick={() => speakEnso("pt")} className="flex min-h-11 items-center gap-1.5 rounded-full border border-line px-4 text-sm">
-              <span aria-hidden>🔊</span> Ên-sô
-            </button>
-            <button type="button" onClick={() => speakEnso("ja")} className="flex min-h-11 items-center gap-1.5 rounded-full border border-line px-4 text-sm text-muted">
-              <span aria-hidden>🔊</span> 円相 · em japonês
-            </button>
+            <SpeakEnsoButton lang="pt" label="Ên-sô" className="flex min-h-11 items-center gap-1.5 rounded-full border border-line px-4 text-sm" />
+            <SpeakEnsoButton lang="ja" label="円相 · em japonês" className="flex min-h-11 items-center gap-1.5 rounded-full border border-line px-4 text-sm text-muted" />
           </div>
         </div>
 

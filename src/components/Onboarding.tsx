@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useHabits } from "@/lib/store";
-import { speakEnso } from "@/lib/speak";
+import { SpeakEnsoButton } from "./SpeakEnsoButton";
 import { FIRST_STEPS, FUTURE_CHIPS, GOAL_CHIPS, SLOT_ANCHOR, identityFrom } from "@/lib/profile";
 import type { Profile } from "@/lib/types";
 import { EnsoMark } from "./EnsoMark";
@@ -53,6 +53,15 @@ export function Onboarding() {
     updateSettings({ onboarded: true, profile: goal.trim() || future.trim() ? profile : undefined });
   };
 
+  const advance = () => {
+    if (step === 5 ? habitName.trim().length === 0 : false) return;
+    if (step === 5) finish(true);
+    else go(step + 1);
+  };
+  const onEnter = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" && !e.nativeEvent.isComposing) advance();
+  };
+
   const steps = [
     // 0 · boas-vindas
     <div key="0" className="flex flex-1 flex-col items-center justify-center text-center">
@@ -61,13 +70,9 @@ export function Onboarding() {
       <p className="mt-4 max-w-[17rem] text-[17px] leading-snug text-muted">
         Um círculo feito num gesto só e deixado aberto de propósito. Combina comigo: não cobro perfeição.
       </p>
-      <button
-        type="button"
-        onClick={() => speakEnso("pt")}
-        className="mt-5 flex min-h-11 items-center gap-2 rounded-full border border-line px-4 text-sm text-muted"
-      >
-        <span aria-hidden>🔊</span> Ên-sô (ouvir)
-      </button>
+      <div className="mt-5">
+        <SpeakEnsoButton lang="pt" label="Ên-sô (ouvir)" className="flex min-h-11 items-center gap-2 rounded-full border border-line px-4 text-sm text-muted" />
+      </div>
     </div>,
     // 1 · verdades rápidas
     <div key="1" className="flex flex-1 flex-col justify-center gap-4">
@@ -129,6 +134,8 @@ export function Onboarding() {
             setGoalId(null);
             setGoal(e.target.value);
           }}
+          onKeyDown={onEnter}
+          enterKeyHint="next"
           placeholder="Ou conte com as suas palavras"
           maxLength={60}
           className="min-h-14 rounded-2xl border border-line bg-transparent px-4 outline-none focus:border-sage"
@@ -144,6 +151,8 @@ export function Onboarding() {
       <input
         value={future}
         onChange={(e) => setFuture(e.target.value)}
+        onKeyDown={onEnter}
+        enterKeyHint="next"
         placeholder="Alguém que…"
         maxLength={70}
         className="min-h-14 rounded-2xl border border-line bg-transparent px-4 outline-none focus:border-sage"
@@ -223,6 +232,8 @@ export function Onboarding() {
         <input
           value={habitName}
           onChange={(e) => setHabitName(e.target.value)}
+          onKeyDown={onEnter}
+          enterKeyHint="done"
           placeholder="Ou escreva o seu"
           maxLength={40}
           className="min-h-14 rounded-2xl border border-line bg-transparent px-4 outline-none focus:border-sage"
@@ -297,7 +308,7 @@ export function Onboarding() {
             type="button"
             whileTap={{ scale: 0.97 }}
             disabled={!canNext}
-            onClick={() => (step === last ? finish(true) : go(step + 1))}
+            onClick={advance}
             className="min-h-14 flex-1 rounded-full text-[16px] font-medium disabled:opacity-40"
             style={{ background: "var(--ink)", color: "var(--bg)" }}
           >

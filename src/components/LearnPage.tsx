@@ -8,7 +8,7 @@ import { GUIDES } from "@/lib/guides-data";
 import { EVIDENCE_LABEL, GUIDE_CATEGORIES, type Evidence, type Guide, type GuideCategory } from "@/lib/guides";
 import { TEMPLATES } from "@/lib/templates";
 import { trailProgress } from "@/lib/trail";
-import { getNoVoices, getPtVoices, guideScriptBlocks, narrationMinutes, narrationSupported, savedVoice, subscribeVoices, useNarration } from "@/lib/narrate";
+import { getNoVoices, getPtVoices, guideScriptBlocks, narrationMinutes, narrationSupported, savedVoice, subscribeVoices, useNarration, voiceLabel, voiceQuality } from "@/lib/narrate";
 import { DAY_NAMES, WEEK_ORDER, addToDay, emptyPlanner } from "@/lib/planner";
 import { GuideArt } from "./GuideArt";
 import { GuideFigure } from "./GuideFigure";
@@ -570,6 +570,15 @@ function Listen({ guide }: { guide: Guide }) {
           {chunks[n.index]}
         </p>
       )}
+      {voices.length > 0 && voiceQuality(voices.find((v) => v.voiceURI === current) ?? voices[0]) < 2 && (
+        <p className="text-[12px] leading-snug text-muted">
+          Esta voz é a versão básica do aparelho e soa robótica. Para uma voz bem mais natural, baixe uma versão{" "}
+          <b className="font-medium">Aprimorada ou Premium</b>:{" "}
+          {typeof navigator !== "undefined" && /iPhone|iPad|iPod/.test(navigator.userAgent)
+            ? "Ajustes → Acessibilidade → Conteúdo Falado → Vozes → Português (Brasil)."
+            : "Configurações → Idioma → Saída de texto para fala (instale a voz de alta qualidade)."}
+        </p>
+      )}
       {voices.length > 1 && (
         <label className="flex items-center gap-2 text-[12px] text-muted">
           Voz
@@ -583,7 +592,7 @@ function Listen({ guide }: { guide: Guide }) {
           >
             {voices.map((v) => (
               <option key={v.voiceURI} value={v.voiceURI}>
-                {v.name} ({v.lang})
+                {voiceLabel(v)}
               </option>
             ))}
           </select>

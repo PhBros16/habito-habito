@@ -69,14 +69,44 @@ export function narrationMinutes(chunks: string[], rate: number): number {
 const VOICE_KEY = "enso.voice";
 let ptVoices: SpeechSynthesisVoice[] = [];
 const EMPTY: SpeechSynthesisVoice[] = [];
-const good = /premium|enhanced|natural|neural|google|luciana|francisca|felipe|antonio|thalita|camila/i;
+
+/** Só português do Brasil: "pt-BR" ou "pt_BR". */
+const isPtBr = (v: SpeechSynthesisVoice) => v.lang.replace("_", "-").toLowerCase() === "pt-br";
+
+/** Nome para mostrar: sem idioma, sem "(Aprimorada)", sem prefixos de fabricante. */
+export function voiceLabel(v: SpeechSynthesisVoice): string {
+  return (
+    v.name
+      .replace(/^(Microsoft|Google)\s+/i, "")
+      .replace(/\s+Online\s*\(Natural\).*$/i, "")
+      .replace(/\s*[-–].*$/, "")
+      .replace(/\s*\(.*?\)\s*/g, " ")
+      .replace(/\s+(portugu[eê]s|brazil|brasil).*$/i, "")
+      .replace(/\s+/g, " ")
+      .trim() || v.name
+  );
+}
+
+/** 0 = compacta/básica · 1 = boa · 2 = aprimorada · 3 = premium/neural. */
+export function voiceQuality(v: SpeechSynthesisVoice): number {
+  const id = `${v.voiceURI} ${v.name}`.toLowerCase();
+  if (/premium|neural|natural|online/.test(id)) return 3;
+  if (/enhanced|aprimorad|siri/.test(id)) return 2;
+  if (/google/.test(id)) return 1;
+  return 0;
+}
 
 function refreshVoices() {
   if (!narrationSupported()) return;
-  const list = window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith("pt"));
-  // pt-BR primeiro, depois as que parecem melhores
-  const score = (v: SpeechSynthesisVoice) => (v.lang.toLowerCase() === "pt-br" ? 2 : 0) + (good.test(v.name) ? 1 : 0);
-  const next = [...list].sort((a, b) => score(b) - score(a));
+  const all = window.speechSynthesis.getVoices().filter(isPtBr);
+  // vozes com o mesmo nome (compacta/aprimorada/premium): fica só a melhor
+  const byName = new Map<string, SpeechSynthesisVoice>();
+  for (const v of all) {
+    const k = voiceLabel(v).toLowerCase();
+    const cur = byName.get(k);
+    if (!cur || voiceQuality(v) > voiceQuality(cur)) byName.set(k, v);
+  }
+  const next = [...byName.values()].sort((a, b) => voiceQuality(b) - voiceQuality(a) || voiceLabel(a).localeCompare(voiceLabel(b)));
   if (next.length !== ptVoices.length || next.some((v, i) => v.voiceURI !== ptVoices[i]?.voiceURI)) ptVoices = next;
 }
 
@@ -93,6 +123,14 @@ export function subscribeVoices(cb: () => void) {
 }
 export const getPtVoices = () => ptVoices;
 export const getNoVoices = () => EMPTY;
+
+/** A voz a usar: a escolhida (mesmo nome, melhor variante) ou a melhor disponível. */
+export function preferredVoice(): SpeechSynthesisVoice | undefined {
+  refreshVoices();
+  const pick = savedVoice();
+  const raw = narrationSupported() ? window.speechSynthesis.getVoices().find((x) => pick && x.voiceURI === pick) : undefined;
+  return (raw && ptVoices.find((v) => voiceLabel(v) === voiceLabel(raw))) || ptVoices[0];
+}
 
 export function savedVoice(): string {
   try {
@@ -210,12 +248,7 @@ export function useNarration(chunks: string[], key: string, title = "Guia"): Nar
         const u = new SpeechSynthesisUtterance(chunks[i]);
         u.lang = "pt-BR";
         u.rate = rateRef.current;
-        const voices = synth.getVoices();
-        const pick = savedVoice();
-        const v =
-          voices.find((x) => pick && x.voiceURI === pick) ??
-          getPtVoices()[0] ??
-          voices.find((x) => x.lang.toLowerCase().startsWith("pt"));
+        const v = preferredVoice();
         if (v) u.voice = v;
         u.onend = () => next(i + 1);
         u.onerror = () => {
